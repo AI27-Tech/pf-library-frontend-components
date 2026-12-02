@@ -80,3 +80,138 @@
   gap: var(--ui-space-2);
   margin-top: var(--ui-space-2);
 }
+
+/* ── Variante gradient ───────────────────────────────────────────────────────
+   Se apoya en Card variant="gradient" (superficie, radio, relleno, color de texto).
+   Aquí solo va lo propio de la métrica: encabezado, cifra y descripción. */
+
+.ui-stat-gradient-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.ui-stat-gradient-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  min-width: 0;
+  margin: 0;
+}
+
+.ui-stat-gradient-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--ui-gradient-icon-circle);
+  height: var(--ui-gradient-icon-circle);
+  border: var(--ui-border-width) solid
+    color-mix(
+      in srgb,
+      var(--ui-gradient-on) var(--ui-gradient-on-border-mix),
+      transparent
+    );
+  border-radius: var(--ui-radius-full);
+  color: inherit;
+}
+
+.ui-stat-gradient-icon :global(svg) {
+  width: var(--ui-gradient-icon-size);
+  height: var(--ui-gradient-icon-size);
+}
+
+.ui-stat-gradient-title {
+  min-width: 0;
+  font-size: var(--ui-font-size-title-lg);
+  line-height: var(--ui-line-height-title-lg);
+  font-weight: var(--ui-font-weight-medium);
+}
+
+.ui-stat-gradient-figure {
+  margin: auto 0 0;
+  padding-top: var(--ui-space-5);
+  min-width: 0;
+}
+
+.ui-stat-gradient-value {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-stat-gradient-value-lg {
+  font-size: var(--ui-text-display-xl-size);
+  line-height: var(--ui-text-display-xl-line);
+  font-weight: var(--ui-text-display-xl-weight);
+}
+
+.ui-stat-gradient-value-md {
+  font-size: var(--ui-text-display-md-size);
+  line-height: var(--ui-text-display-md-line);
+  font-weight: var(--ui-text-display-md-weight);
+}
+
+.ui-stat-gradient-description {
+  display: block;
+  min-height: var(--ui-line-height-body-lg);
+  margin-top: var(--ui-space-2);
+  font-size: var(--ui-font-size-body-lg);
+  line-height: var(--ui-line-height-body-lg);
+  color: color-mix(
+    in srgb,
+    var(--ui-gradient-on) var(--ui-gradient-on-soft-mix),
+    transparent
+  );
+}
+
+.ui-stat-gradient-skeleton {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--ui-gradient-card-min-height);
+  overflow: hidden;
+  border-radius: var(--ui-radius-3xl);
+}
+
+.ui-stat-gradient-skeleton > .ui-stat-gradient-skeleton-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+/* ── StatGroup ───────────────────────────────────────────────────────────────
+   Responde al ancho del contenedor (container query), no al de la ventana.
+   Umbrales del Breakpoint_Set de la librería: 40rem y 64rem. */
+.ui-stat-group {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+
+.ui-stat-group-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--ui-space-4);
+  margin: 0;
+  padding: 0;
+}
+
+@container (min-width: 40rem) {
+  .ui-stat-group-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 64rem) {
+  .ui-stat-group-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -68,6 +68,7 @@ export type {
   CardHeaderProps,
   CardVariant,
   CardPadding,
+  CardTone,
 } from "./components/Card";
 
 // ImageCard
@@ -207,8 +208,15 @@ export { DescriptionList } from "./components/DescriptionList";
 export type { DescriptionListProps, DescriptionListItem } from "./components/DescriptionList";
 
 // Stat
-export { Stat } from "./components/Stat";
-export type { StatProps, StatTrend, TrendDirection } from "./components/Stat";
+export { Stat, StatGroup } from "./components/Stat";
+export type {
+  StatProps,
+  StatGroupProps,
+  StatTrend,
+  StatVariant,
+  StatSize,
+  TrendDirection,
+} from "./components/Stat";
 
 // EmptyState
 export { EmptyState } from "./components/EmptyState";

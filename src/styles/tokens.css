@@ -32,6 +32,7 @@
   --ui-radius-sm: 0.125rem;
   --ui-radius-lg: 0.5rem;
   --ui-radius-xl: 0.75rem;
+  --ui-radius-3xl: 2rem;
   --ui-radius-full: 9999px;
 
   /* Spacing scale (4px baseline grid) */
@@ -112,6 +113,19 @@
      Font sizes for specific use cases that weren't in the initial scale. */
   --ui-font-size-xs: 0.625rem;   /* 10px — label-sm equivalent */
   --ui-font-size-xl: 1.125rem;   /* 18px — telemetry-lg equivalent */
+  --ui-font-size-body-lg: 0.875rem;  /* 14px */
+  --ui-font-size-title-lg: 1rem;     /* 16px */
+  --ui-line-height-body-lg: 1.25rem; /* 20px */
+  --ui-line-height-title-lg: 1.375rem; /* 22px */
+  --ui-font-weight-medium: 500;
+  --ui-font-weight-semibold: 600;
+
+  --ui-text-display-xl-size: 3rem;    /* 48px */
+  --ui-text-display-xl-line: 1;
+  --ui-text-display-xl-weight: 300;
+  --ui-text-display-md-size: 1.5rem;  /* 24px */
+  --ui-text-display-md-line: 1.25;    /* 30px */
+  --ui-text-display-md-weight: 300;
 
   /* Z-index */
   --ui-z-dock: 900;
@@ -129,9 +143,47 @@
   --ui-surface-panel-width: 20rem;             /* 320px — MessagePanel, Visor */
   --ui-surface-panel-width-sm: 18rem;          /* 288px — Alternate narrow */
 
+  /* ── Degradado (Card variant="gradient") ───────────────────────────────
+     El color principal es una ENTRADA del componente (`tone` o `gradientColor`).*/
+  --ui-gradient-lightness-max: 0.5;     /* luminosidad oklab máxima de la parada final */
+  --ui-gradient-from-mix: 48%;          /* parada inicial = parada final mezclada con --ui-gradient-shade (colores propios; cada tono ajusta la suya) */
+  --ui-gradient-shade: #000000;         /* color con el que se oscurece (igual en ambos temas) */
+  --ui-gradient-on: #ffffff;            /* texto sobre el degradado (igual en ambos temas) */
+  --ui-gradient-on-border-mix: 40%;     /* borde del círculo del icono: --ui-gradient-on al 40 % */
+  --ui-gradient-on-soft-mix: 90%;       /* texto secundario: --ui-gradient-on al 90 % */
+  --ui-gradient-card-min-height: 11rem; /* 176px */
+  --ui-gradient-card-padding: var(--ui-space-5);
+  --ui-gradient-icon-circle: 3rem;      /* 48px — círculo del icono */
+  --ui-gradient-icon-size: 1.25rem;     /* 20px — icono dentro del círculo */
+  --ui-gradient-focus-width: 0.1875rem; /* 3px — anillo de foco, igual al de Card clickable */
+  --ui-gradient-focus-offset: 0.125rem; /* 2px — separa el anillo del degradado */
+  --ui-shadow-gradient-card:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* ── Foco por contorno (outline) ─────────────────────────────────────────
+     Compartido por los componentes que ofrecen foco `outline` (Tabs, Table).
+     El color va en cada tema (--ui-focus-outline-color) para seguir al primario. */
+  --ui-focus-outline-width: var(--ui-border-width-medium);
+  --ui-focus-outline-offset: 0.125rem; /* 2px */
+
+  /* ── Tabs ───────────────────────────────────────────────────────────────
+     Ganchos que se pueden sobrescribir desde el contenedor (className en Tabs). */
+  --ui-tabs-line-width: var(--ui-border-width);              /* línea de la barra */
+  --ui-tab-indicator-width: var(--ui-border-width-medium);   /* línea de la pestaña activa */
+  --ui-tab-font-size: var(--ui-text-body-md-size);           /* 13px */
+  --ui-tab-count-font-size: var(--ui-font-size-title-lg);    /* 16px */
+  --ui-tab-count-line-height: 1.5;                           /* 24px a 16px */
+  --ui-tab-count-gap: var(--ui-space-2);                     /* texto <-> conteo */
+  --ui-tab-count-muted-mix: 70%;                             /* conteo de pestaña inactiva */
+  --ui-tabs-trailing-width: 14rem;                           /* ranura `trailing`: 224px */
+  --ui-tabs-bar-gap-x: var(--ui-space-4);
+  --ui-tabs-bar-gap-y: var(--ui-space-1);
+
   /* ── Border dimensions ────────────────────────────────────────────────
      Used for visual separation and emphasis. */
   --ui-border-width: 1px;
+  --ui-border-width-medium: 2px;               /* Indicador de pestaña activa, foco */
   --ui-border-width-strong: 4px;               /* Accent borders (e.g., Toast left) */
 
   /* ── State opacity ─────────────────────────────────────────────────────
@@ -245,6 +297,7 @@
 
   /* Focus ring — periwinkle selection cue. */
   --ui-focus-ring: rgba(124, 157, 240, 0.5);
+  --ui-focus-outline-color: var(--ui-color-primary);
 
   /* Elevation — cool-tinted, dark-atmosphere shadows. */
   --ui-shadow-sm: 0 1px 2px rgba(7, 10, 15, 0.5);
@@ -320,6 +373,7 @@
     --ui-color-text-placeholder: #8a93a8;
 
     --ui-focus-ring: rgba(79, 111, 196, 0.45);
+    --ui-focus-outline-color: var(--ui-color-primary);
 
     --ui-shadow-sm: 0 1px 2px rgba(26, 33, 48, 0.08);
     --ui-shadow-md: 0 4px 16px -2px rgba(26, 33, 48, 0.14);
@@ -384,6 +438,7 @@
   --ui-color-text-placeholder: #64748b;
 
   --ui-focus-ring: rgba(124, 157, 240, 0.5);
+  --ui-focus-outline-color: var(--ui-color-primary);
 
   --ui-shadow-sm: 0 1px 2px rgba(7, 10, 15, 0.5);
   --ui-shadow-md: 0 4px 20px -2px rgba(11, 15, 23, 0.75);
@@ -453,6 +508,7 @@
   --ui-color-text-placeholder: #8a93a8;
 
   --ui-focus-ring: rgba(79, 111, 196, 0.45);
+  --ui-focus-outline-color: var(--ui-color-primary);
 
   --ui-shadow-sm: 0 1px 2px rgba(26, 33, 48, 0.08);
   --ui-shadow-md: 0 4px 16px -2px rgba(26, 33, 48, 0.14);

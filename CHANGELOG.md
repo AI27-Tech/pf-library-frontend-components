@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+#### 2026:12:02 10:40 — Agrega Card variante gradient, Stat gradient y StatGroup
+**Resumen:** Primer brief del portal cliente: variante `gradient` de `Card` con color principal configurable, `Stat variant="gradient"` y `StatGroup`.
+**Cambios:**
+- `Card`: variante `gradient`, props `tone` (incluye `warning`) y `gradientColor`, tipo `CardTone`. Contraste AA garantizado con cualquier color de entrada.
+- `Stat`: props `variant`, `tone`, `gradientColor` y `size`; nuevo componente `StatGroup` y tipos `StatGroupProps`, `StatVariant`, `StatSize`.
+- Tokens nuevos en `src/styles/tokens.css`.
+- Stories de `Card` y `Stat` en tema oscuro y claro, con colores propios, carga, foco y anchos de contenedor. Pruebas de estructura y props en `Stat.test.tsx`.
+- Manifiesto de clases regenerado (clases nuevas con prefijo `ui-`; también registra las `ui-sortable-*` ya existentes).
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Card/Card.module.css`
+- `src/components/Card/Card.stories.tsx`
+- `src/components/Card/Card.tsx`
+- `src/components/Card/index.ts`
+- `src/components/Stat/Stat.module.css`
+- `src/components/Stat/Stat.stories.tsx`
+- `src/components/Stat/Stat.test.tsx`
+- `src/components/Stat/Stat.tsx`
+- `src/components/Stat/index.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
 #### 2026:11:23 15:55 — Corrige build:lib excluyendo src/stories (8674feb)
 **Resumen:** Corrige el build de publicación (`pnpm build:lib`), que fallaba porque compilaba los archivos de `src/stories/` como parte de la librería.
 **Cambios:**
@@ -851,7 +873,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Regla de lint**: `eslint.config.js` prohibe `<svg>` en `src/` y `.storybook/` (`no-restricted-syntax`). Los iconos se importan de `lucide-react`.
 
-- **MensajerÃ­a (MessagePanel)**: ConversationStatus (estado, responsable, atendida y ventana de escritura), MessageThread (orden por secuencia, divisores de dÃ­a y de mensajes nuevos, envÃ­os pendientes), MessageAttachment (estados eady, uploading y error), useMessageDock y dockReducer (paneles abiertos, minimizados y overflow), groupMessages (agrupaciÃ³n de burbujas), MessageDockBar con lastMessageAt y adge. El panel acepta 	oolbar, 
+- **MensajerÃ­a (MessagePanel)**: ConversationStatus (estado, responsable, atendida y ventana de escritura), MessageThread (orden por secuencia, divisores de dÃ­a y de mensajes nuevos, envÃ­os pendientes), MessageAttachment (estados 
+eady, uploading y error), useMessageDock y dockReducer (paneles abiertos, minimizados y overflow), groupMessages (agrupaciÃ³n de burbujas), MessageDockBar con lastMessageAt y adge. El panel acepta 	oolbar, 
 otice, open, defaultOpen, onOpenChange, keepMounted y labels. El compositor acepta sending, onAttach, maxLength (contador desde el 80 %), composerRef y utoFocus, y no envÃ­a durante la composiciÃ³n de IME. La librerÃ­a agrega una regla de lint para no escribir <svg> a mano.
 
 - **Timeline**: lÃ­nea del tiempo de estados con `orientation` vertical u horizontal, `align="alternate"` (con contenedor de 40 rem o mÃ¡s), `stackBelow` (una horizontal se muestra vertical en contenedores angostos, medido con `ResizeObserver`), `maxVisible` con control de expandir, `reverse`, `onItemClick`, `loading` y `emptyState`. Estados `completed`, `current`, `upcoming`, `error` y `warning` con iconos de Lucide; textos en espaÃ±ol sobrescribibles con `labels`.
