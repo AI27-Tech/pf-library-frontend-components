@@ -109,30 +109,15 @@ export const Gradient: Story = {
 
 export const GradientColors: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: "var(--ui-space-4)", width: 640 }}>
-      {(["dark", "light"] as const).map((theme) => (
-        <div
-          key={theme}
-          data-theme={theme}
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: "var(--ui-space-4)",
-            padding: "var(--ui-space-5)",
-            background: "var(--ui-color-surface-muted)",
-            color: "var(--ui-color-text)",
-          }}
-        >
-          {(["brand", "primary", "success", "warning", "danger"] as const).map((tone) => (
-            <Card key={tone} variant="gradient" tone={tone}>
-              <CardHeader title={tone} media={<ShieldCheck />} />
-            </Card>
-          ))}
-          <Card variant="gradient" gradientColor="#0ea5e9">
-            <CardHeader title="#0ea5e9" media={<ShieldCheck />} />
-          </Card>
-        </div>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "var(--ui-space-4)", width: 640 }}>
+      {(["brand", "primary", "success", "warning", "danger"] as const).map((tone) => (
+        <Card key={tone} variant="gradient" tone={tone}>
+          <CardHeader title={tone} media={<ShieldCheck />} />
+        </Card>
       ))}
+      <Card variant="gradient" gradientColor="#0ea5e9">
+        <CardHeader title="#0ea5e9" media={<ShieldCheck />} />
+      </Card>
     </div>
   ),
 };

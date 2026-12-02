@@ -527,75 +527,45 @@ const columnasViajes: Column<ViajeHistorial>[] = [
   },
 ];
 
-/** Panel con tema fijo, para ver oscuro y claro a la vez. */
-function Tema({ theme, children }: { theme: "dark" | "light"; children: React.ReactNode }) {
-  return (
-    <div
-      data-theme={theme}
-      style={{ padding: "var(--ui-space-5)", background: "var(--ui-color-surface-muted)", color: "var(--ui-color-text)" }}
-    >
-      {children}
-    </div>
-  );
-}
-
 export const CardVariant: Story = {
   render: () => {
     const [sort, setSort] = useState<SortState | null>({ key: "id", direction: "asc" });
     return (
-      <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
-        {(["dark", "light"] as const).map((theme) => (
-          <Tema key={theme} theme={theme}>
-            <Table<ViajeHistorial>
-              variant="card"
-              aria-label={`Historial de viajes, tema ${theme}`}
-              columns={columnasViajes}
-              data={viajesHistorial}
-              rowKey={(v) => v.id}
-              sort={sort}
-              allowUnsort
-              onSortChange={setSort}
-              onRowClick={() => undefined}
-            />
-          </Tema>
-        ))}
-      </div>
+      <Table<ViajeHistorial>
+        variant="card"
+        aria-label="Historial de viajes"
+        columns={columnasViajes}
+        data={viajesHistorial}
+        rowKey={(v) => v.id}
+        sort={sort}
+        allowUnsort
+        onSortChange={setSort}
+        onRowClick={() => undefined}
+      />
     );
   },
 };
 
 export const CardEmpty: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
-      {(["dark", "light"] as const).map((theme) => (
-        <Tema key={theme} theme={theme}>
-          <Table<ViajeHistorial>
-            variant="card"
-            aria-label="Historial vacío"
-            columns={columnasViajes}
-            data={[]}
-            emptyState={<span>No hay viajes para mostrar.</span>}
-          />
-        </Tema>
-      ))}
-    </div>
+    <Table<ViajeHistorial>
+      variant="card"
+      aria-label="Historial vacío"
+      columns={columnasViajes}
+      data={[]}
+      emptyState={<span>No hay viajes para mostrar.</span>}
+    />
   ),
 };
 
 export const CardLoading: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
-      {(["dark", "light"] as const).map((theme) => (
-        <Tema key={theme} theme={theme}>
-          <Table<ViajeHistorial>
-            variant="card"
-            aria-label="Historial de viajes"
-            columns={columnasViajes}
-            data={viajesHistorial}
-            loading
-          />
-        </Tema>
-      ))}
-    </div>
+    <Table<ViajeHistorial>
+      variant="card"
+      aria-label="Historial de viajes"
+      columns={columnasViajes}
+      data={viajesHistorial}
+      loading
+    />
   ),
 };

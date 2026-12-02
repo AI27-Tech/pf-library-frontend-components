@@ -104,10 +104,9 @@ export const Mobile: Story = responsiveStory("mobile", mobileStory);
 // Parpadeo
 // ─────────────────────────────────────────────────────────────────────────────
 
-function Panel({ theme, surface, children }: { theme: "dark" | "light"; surface?: boolean; children: ReactNode }) {
+function Panel({ surface, children }: { surface?: boolean; children: ReactNode }) {
   return (
     <div
-      data-theme={theme}
       style={{
         padding: "var(--ui-space-5)",
         background: surface ? "var(--ui-color-surface)" : "var(--ui-color-surface-muted)",
@@ -121,18 +120,12 @@ function Panel({ theme, surface, children }: { theme: "dark" | "light"; surface?
 
 export const Blink: Story = {
   render: () => (
-    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
-      {(["dark", "light"] as const).map((theme) => (
-        <Panel key={theme} theme={theme}>
-          <Stack gap={3} style={{ maxWidth: 560 }}>
-            <Alert blink variant="info" title="Información">Mensaje informativo.</Alert>
-            <Alert blink variant="success" title="Éxito">Acción completada.</Alert>
-            <Alert blink variant="warning" title="Advertencia">Revisar antes de continuar.</Alert>
-            <Alert blink variant="danger" title="Emergencia">En atención desde las 14:32.</Alert>
-          </Stack>
-        </Panel>
-      ))}
-    </div>
+    <Stack gap={3} style={{ maxWidth: 560 }}>
+      <Alert blink variant="info" title="Información">Mensaje informativo.</Alert>
+      <Alert blink variant="success" title="Éxito">Acción completada.</Alert>
+      <Alert blink variant="warning" title="Advertencia">Revisar antes de continuar.</Alert>
+      <Alert blink variant="danger" title="Emergencia">En atención desde las 14:32.</Alert>
+    </Stack>
   ),
 };
 
@@ -157,25 +150,23 @@ export const BlinkPausable: Story = {
 export const BlinkFrames: Story = {
   render: () => (
     <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
-      {(["dark", "light"] as const).flatMap((theme) =>
-        [false, true].map((surface) => (
-          <Panel key={`${theme}-${surface}`} theme={theme} surface={surface}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "var(--ui-space-4)" }}>
-              {[0, 25, 50, 75].map((percent) => (
-                <Alert
-                  key={percent}
-                  blink
-                  variant="danger"
-                  title={`${percent} %`}
-                  style={{ animationDelay: `${-1.4 * (percent / 100)}s`, animationPlayState: "paused" }}
-                >
-                  En atención
-                </Alert>
-              ))}
-            </div>
-          </Panel>
-        )),
-      )}
+      {[false, true].map((surface) => (
+        <Panel key={String(surface)} surface={surface}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "var(--ui-space-4)" }}>
+            {[0, 25, 50, 75].map((percent) => (
+              <Alert
+                key={percent}
+                blink
+                variant="danger"
+                title={`${percent} %`}
+                style={{ animationDelay: `${-1.4 * (percent / 100)}s`, animationPlayState: "paused" }}
+              >
+                En atención
+              </Alert>
+            ))}
+          </div>
+        </Panel>
+      ))}
     </div>
   ),
 };

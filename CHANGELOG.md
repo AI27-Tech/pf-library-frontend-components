@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+#### 2026:12:02 20:10 — Stories: el tema lo cambia el botón Light/Dark de Storybook
+**Resumen:** Las stories nuevas mostraban el tema oscuro y el claro a la vez en la página. Ahora muestran un solo bloque y siguen el botón Light/Dark de la barra de Storybook, como el resto de la librería.
+**Cambios:**
+- Se quitan los paneles con `data-theme` fijo de las stories de `Stat` (`GradientTones`, `GradientCustomColor`, `GradientLoading`), `Card` (`GradientColors`), `Tabs` (`ThinVersion`, `ThinVersionLoading`), `Table` (`CardVariant`, `CardEmpty`, `CardLoading`) y `Alert` (`Blink`).
+- `Alert` `BlinkFrames` conserva las dos filas lienzo y superficie, que son un fondo distinto, no un tema.
+- Verificado en Chromium con el global `theme` de la barra: las 11 stories cambian de fondo entre claro y oscuro y no tienen ningún `data-theme` anidado.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `src/components/Alert/Alert.stories.tsx`
+- `src/components/Card/Card.stories.tsx`
+- `src/components/Stat/Stat.stories.tsx`
+- `src/components/Table/Table.stories.tsx`
+- `src/components/Tabs/Tabs.stories.tsx`
 #### 2026:12:02 19:30 — MessagePanel: variante flotante (columna o burbuja)
 **Resumen:** Sexto brief del portal cliente, Parte A (la carcasa). `MessagePanel variant="floating"` es una tarjeta de alto completo junto al contenido que se oculta como franja o como burbuja. El muelle de siempre no cambia: medido en Chromium contra la versión anterior, mismos 320 px, radio 8, sombra, encabezado de 48 px, botones y atributos.
 **Cambios:**

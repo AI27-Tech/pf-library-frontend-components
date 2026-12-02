@@ -115,21 +115,6 @@ export const Mobile: Story = responsiveStory("mobile", mobileStory);
 // Variante gradient
 // ─────────────────────────────────────────────────────────────────────────────
 
-function ThemePanel({ theme, children }: { theme: "dark" | "light"; children: ReactNode }) {
-  return (
-    <div
-      data-theme={theme}
-      style={{
-        padding: "var(--ui-space-5)",
-        background: "var(--ui-color-surface-muted)",
-        color: "var(--ui-color-text)",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
 /** Ancho fijo para ver cómo responde el grupo a su contenedor. */
 function Width({ px, children }: { px: number; children: ReactNode }) {
   return <div style={{ width: px, maxWidth: "none" }}>{children}</div>;
@@ -170,35 +155,23 @@ export const Gradient: Story = {
 export const GradientTones: Story = {
   ...gradientMeta,
   render: () => (
-    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
-      {(["dark", "light"] as const).map((theme) => (
-        <ThemePanel key={theme} theme={theme}>
-          <StatGroup aria-label={`Tonos, tema ${theme}`}>
-            {[...TONES, WARNING_TONE].map(({ tone, ...rest }) => (
-              <Stat key={tone} variant="gradient" tone={tone} {...rest} />
-            ))}
-          </StatGroup>
-        </ThemePanel>
+    <StatGroup aria-label="Tonos">
+      {[...TONES, WARNING_TONE].map(({ tone, ...rest }) => (
+        <Stat key={tone} variant="gradient" tone={tone} {...rest} />
       ))}
-    </div>
+    </StatGroup>
   ),
 };
 
 export const GradientCustomColor: Story = {
   ...gradientMeta,
   render: () => (
-    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
-      {(["dark", "light"] as const).map((theme) => (
-        <ThemePanel key={theme} theme={theme}>
-          <StatGroup aria-label={`Colores propios, tema ${theme}`}>
-            <Stat variant="gradient" gradientColor="#0ea5e9" icon={<Activity />} label="Celeste" value={42} />
-            <Stat variant="gradient" gradientColor="#a855f7" icon={<Activity />} label="Violeta" value={42} />
-            <Stat variant="gradient" gradientColor="#facc15" icon={<Activity />} label="Amarillo (claro)" value={42} helpText="Se oscurece para mantener el contraste" />
-            <Stat variant="gradient" gradientColor="var(--ui-color-warning)" icon={<Activity />} label="Token del tema" value={42} />
-          </StatGroup>
-        </ThemePanel>
-      ))}
-    </div>
+    <StatGroup aria-label="Colores propios">
+      <Stat variant="gradient" gradientColor="#0ea5e9" icon={<Activity />} label="Celeste" value={42} />
+      <Stat variant="gradient" gradientColor="#a855f7" icon={<Activity />} label="Violeta" value={42} />
+      <Stat variant="gradient" gradientColor="#facc15" icon={<Activity />} label="Amarillo (claro)" value={42} helpText="Se oscurece para mantener el contraste" />
+      <Stat variant="gradient" gradientColor="var(--ui-color-warning)" icon={<Activity />} label="Token del tema" value={42} />
+    </StatGroup>
   ),
 };
 
@@ -229,17 +202,11 @@ export const GradientFigureSizes: Story = {
 export const GradientLoading: Story = {
   ...gradientMeta,
   render: () => (
-    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
-      {(["dark", "light"] as const).map((theme) => (
-        <ThemePanel key={theme} theme={theme}>
-          <StatGroup aria-label={`Cargando, tema ${theme}`}>
-            {TONES.map(({ tone, label, value }) => (
-              <Stat key={tone} variant="gradient" tone={tone} label={label} value={value} loading />
-            ))}
-          </StatGroup>
-        </ThemePanel>
+    <StatGroup aria-label="Cargando">
+      {TONES.map(({ tone, label, value }) => (
+        <Stat key={tone} variant="gradient" tone={tone} label={label} value={value} loading />
       ))}
-    </div>
+    </StatGroup>
   ),
 };
 
