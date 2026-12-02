@@ -187,6 +187,10 @@ export type {
   SidebarGroupProps,
   SidebarItemProps,
   SidebarTriggerProps,
+  SidebarVariant,
+  SidebarTypography,
+  SidebarFocusStyle,
+  SidebarTogglePosition,
 } from "./components/Sidebar";
 
 // Breadcrumb

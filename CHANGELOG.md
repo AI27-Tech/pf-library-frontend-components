@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+#### 2026:12:02 17:10 — Sidebar: variante flotante, tipografía, foco y posición del botón de contraer
+**Resumen:** Quinto brief del portal cliente. `Sidebar` suma la variante `floating` y tres opciones independientes. Sin props nuevas, la barra fija no cambia (medida en Chromium contra la versión anterior: mismos 240 px, borde, encabezado de 56 px, filas de 36 px y botón de 40 px).
+**Cambios:**
+- `variant="floating"`: tarjeta de 256/72 px con margen de 12 px, radio 12, anillo, sombra y relleno 20/14, dentro de una columna `sticky` de 280/96 px. Filas de 44 px con celda de icono de 44 px, activa en primario al 10 %, tooltip al contraer (ratón y teclado, `aria-hidden`), logo y textos que se desvanecen. Las filas y los grupos son `li` de una lista real.
+- Bajo 64 rem la columna reserva 96 px y la tarjeta se superpone con un velo. Escape, el velo o elegir una fila la contraen y el foco vuelve al botón. La tarjeta se fija arriba y abajo y deja 12 px en los cuatro lados (corrige los 900 px del cliente). Sin `collapsed`, arranca contraída bajo 64 rem y sigue al ancho al cruzarlos.
+- `typography` (`compact` | `comfortable`), `focusStyle` (`ring` | `outline`) y `togglePosition` (`top` | `bottom`; por defecto `bottom` en `fixed` y `top` en `floating`). Valen para las dos variantes. La tipografía va en la clase de la fila, así que un `a` y un `button` miden igual.
+- `collapseLabel` y `expandLabel`. El botón de contraer tiene `aria-controls` hacia la lista.
+- Tokens: `--ui-shadow-floating` (`--ui-shadow-gradient-card` lo reutiliza), `--ui-z-sidebar`, `--ui-floating-*`, `--ui-sidebar-floating-*`, `--ui-sidebar-item-height-floating`, `--ui-shadow-floating-tooltip` y `--ui-floating-scrim`. Los que cambian por opción (`--ui-sidebar-item-font-size`, `-line-height`, `-active-font-weight`, `-hover-bg`, `-active-bg`) se sobrescriben desde `className` y no se definen en `:root`.
+- Stories `Floating` (con controles), `FloatingCollapsed` y `FloatingOverlay`. 13 pruebas nuevas.
+**Decisiones que requieren validación:**
+- Hover de la flotante: `--ui-color-surface-container-high` (en oscuro `#242b3a`, visible sobre la tarjeta). La barra fija conserva `surface-muted`.
+- Velo: negro al 50 % como el cliente, en el token `--ui-floating-scrim` (literal `rgb(0 0 0 / .5)`, igual en ambos temas). `--ui-overlay-bg` (70 %, azulado) queda para diálogos.
+- `mobile="rail" | "drawer"` no se ofrece: la flotante sigue el modelo del cliente (columna de 96 px) y la fija conserva su cajón. A 375 px la columna ocupa el 26 %.
+- `typography` y `focusStyle` valen `compact` y `ring` también en `floating`, como pide el brief; el cliente debe pasar `comfortable` y `outline`.
+- En la flotante no se usa `headerCollapsed` (el logo se desvanece). En la fija con el botón arriba y la barra contraída solo se ve el botón, centrado: no hay lugar para ambos.
+- Con la tarjeta superpuesta y expandida el foco queda atrapado dentro de ella (se reutiliza `useFocusTrap`); en escritorio no hay velo ni trampa.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Sidebar/Sidebar.module.css`
+- `src/components/Sidebar/Sidebar.stories.tsx`
+- `src/components/Sidebar/Sidebar.test.tsx`
+- `src/components/Sidebar/Sidebar.tsx`
+- `src/components/Sidebar/index.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
 #### 2026:12:02 15:30 — Estados de carga de Tabs y de Table variante card
 **Resumen:** Esqueletos de carga que ocupan el mismo espacio que el contenido real, para que la página no se mueva al cargar.
 **Cambios:**
