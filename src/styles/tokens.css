@@ -181,6 +181,14 @@
   --ui-table-skeleton-row-height: 3.375rem;     /* 54px: fila de card */
   --ui-table-empty-padding-y: 2.5rem;        /* 40px: estado vacío de la variante card */
 
+  /* ── Alert parpadeante ──────────────────────────────────────────────────
+     Todo sale de --alert-tone (el color de la variante). */
+  --ui-alert-blink-duration: 1.4s;
+  --ui-alert-blink-easing: ease-in-out;
+  --ui-alert-blink-bg-mix: 38%;
+  --ui-alert-blink-ring-width: 4px;
+  --ui-alert-blink-ring-mix: 38%;
+
   /* ── Sidebar flotante ───────────────────────────────────────────────────
      Ganchos que se sobrescriben desde el contenedor (className en Sidebar).
      Los que cambian por opción NO se definen: Sidebar los lee con el valor de la opción

@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+#### 2026:12:02 18:20 — Alert: parpadeo (`blink`)
+**Resumen:** Séptimo brief del portal cliente. `Alert` puede parpadear como las emergencias en atención, para que el cliente borre su animación propia. Sin `blink`, `Alert` no cambia: no hay atributos, variable ni regla de animación.
+**Cambios:**
+- Props `blink`, `blinkIterations` (`number` | `"infinite"`, por defecto `"infinite"`) y `blinkPaused`. Marcas estables: `data-blink`, `data-blink-paused` y la variable `--alert-blink-iterations` en línea.
+- Animación `ui-alert-blink` de 1.4 s con solo el fotograma del 50 %. Lee `--alert-tone`, así que sirve a las cuatro variantes y a los dos temas sin colores nuevos. Medida en Chromium: fondo 0.12 → 0.38 → 0.12, borde 0.28 → 1.00 → 0.28 y halo de 2 px y 4 px, como en el brief. Sin `overflow: hidden`.
+- Sin animación con `prefers-reduced-motion` ni con `forced-colors`. Con `blinkPaused` vuelve al reposo (`animation: none`) en lugar de congelarse a medio ciclo, que podía dejar la alerta en el pico. Con un número de ciclos, al terminar queda en reposo.
+- Tokens: `--ui-alert-blink-duration`, `-easing`, `-bg-mix`, `-ring-width` y `-ring-mix`. La duración tiene un piso de 1 s en el componente (WCAG 2.3.1): pedir 0.3 s da 1 s.
+- Stories `Blink`, `BlinkPausable` y `BlinkFrames` (fotogramas fijos a 0, 25, 50 y 75 %, en oscuro y claro, sobre lienzo y superficie). 7 pruebas nuevas.
+**Decisiones que requieren validación:**
+- Pico del fondo: `--ui-alert-blink-bg-mix` queda en **38 %**, no en 42 %. Con 42 % el texto de `warning` (4.20:1) y de `success` (4.33:1) baja de 4.5:1 en oscuro sobre la superficie; con 38 % el peor texto de las cuatro variantes es 4.69:1, en los dos temas y sobre lienzo y superficie. Para `danger` el cliente casi no lo nota (0.42 → 0.38).
+- Contraste de `danger` por fotograma (texto / icono y título en rojo): oscuro lienzo 12.44 / 8.08 en reposo y 6.40 / 4.16 en el pico; oscuro superficie 10.15 / 6.59 y 5.47 / 3.55; claro lienzo 11.99 / 4.04 y 8.03 / 2.71; claro superficie 13.47 / 4.54 y 8.85 / 2.98. El icono y el título rojos son tono sobre tono y quedan bajo 4.5:1 en el pico, y en claro ya desde el reposo.
+- Píldora roja suave (`Badge`, 11 px) dentro de la alerta: baja de 4.5:1 en el pico y bajar el pico no lo arregla (incluso con 26 % queda en 3.56:1). Salida: `Badge appearance="solid"`, de fondo opaco, que da 9.96:1 en oscuro y 5.43:1 en claro en todos los fotogramas.
+- WCAG 2.2.2: el valor por defecto de `blinkIterations` sigue siendo `"infinite"` solo para igualar al cliente. El JSDoc de `blink` exige a quien lo use dar un control de pausa (`blinkPaused`) o justificar que es esencial, y decir el estado en texto. Un valor finito por defecto (por ejemplo 4 ciclos) queda a decisión de producto.
+- Colores forzados: sin parpadeo, como se propuso.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `src/components/Alert/Alert.module.css`
+- `src/components/Alert/Alert.stories.tsx`
+- `src/components/Alert/Alert.test.tsx`
+- `src/components/Alert/Alert.tsx`
+- `src/styles/tokens.css`
 #### 2026:12:02 17:10 — Sidebar: variante flotante, tipografía, foco y posición del botón de contraer
 **Resumen:** Quinto brief del portal cliente. `Sidebar` suma la variante `floating` y tres opciones independientes. Sin props nuevas, la barra fija no cambia (medida en Chromium contra la versión anterior: mismos 240 px, borde, encabezado de 56 px, filas de 36 px y botón de 40 px).
 **Cambios:**
