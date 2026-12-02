@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Map as MapIcon, Truck, Users } from "lucide-react";
 import { Tab, TabList, TabPanel, Tabs } from "./Tabs";
@@ -134,3 +134,60 @@ const mobileStory: Story = {
 
 /** Móvil: doce pestañas en una fila que se desplaza; la activa, al final, queda visible al abrir. */
 export const Mobile: Story = responsiveStory("mobile", mobileStory);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Variante line, conteo, ranura trailing, foco, activación manual y panel compartido
+// ─────────────────────────────────────────────────────────────────────────────
+
+function ThemePanel({ theme, children }: { theme: "dark" | "light"; children: ReactNode }) {
+  return (
+    <div
+      data-theme={theme}
+      style={{
+        padding: "var(--ui-space-5)",
+        background: "var(--ui-color-surface-muted)",
+        color: "var(--ui-color-text)",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function BothThemes({ children }: { children: ReactNode }) {
+  return (
+    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
+      {(["dark", "light"] as const).map((theme) => (
+        <ThemePanel key={theme} theme={theme}>
+          {children}
+        </ThemePanel>
+      ))}
+    </div>
+  );
+}
+
+const filtros: Array<[string, string, number]> = [
+  ["todos", "Todos", 15],
+  ["solicitado", "Solicitado", 2],
+  ["transito", "En tránsito", 7],
+  ["entregado", "Entregado", 4],
+  ["cerrado", "Cerrado", 2],
+];
+
+export const ThinVersion: Story = {
+  render: () => {
+    const [value, setValue] = useState("todos");
+    return (
+      <BothThemes>
+        <Tabs variant="line" sharedPanel value={value} onChange={setValue}>
+          <TabList aria-label="Estado del viaje">
+            {filtros.map(([v, label, count]) => (
+              <Tab key={v} value={v} count={count}>{label}</Tab>
+            ))}
+          </TabList>
+          <TabPanel>Viajes con el filtro «{value}».</TabPanel>
+        </Tabs>
+      </BothThemes>
+    );
+  },
+};

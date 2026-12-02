@@ -232,7 +232,15 @@ export type { DividerProps } from "./components/Divider";
 
 // Tabs
 export { Tabs, TabList, Tab, TabPanel } from "./components/Tabs";
-export type { TabsProps, TabListProps, TabProps, TabPanelProps } from "./components/Tabs";
+export type {
+  TabsProps,
+  TabListProps,
+  TabProps,
+  TabPanelProps,
+  TabsVariant,
+  TabsFocusStyle,
+  TabsActivationMode,
+} from "./components/Tabs";
 
 // Skeleton
 export { Skeleton, SkeletonText, SkeletonCard, SkeletonTable } from "./components/Skeleton";

@@ -174,7 +174,7 @@
   --ui-tab-font-size: var(--ui-text-body-md-size);           /* 13px */
   --ui-tab-count-font-size: var(--ui-font-size-title-lg);    /* 16px */
   --ui-tab-count-line-height: 1.5;                           /* 24px a 16px */
-  --ui-tab-count-gap: var(--ui-space-2);                     /* texto <-> conteo */
+  --ui-tab-count-gap: var(--ui-space-2);                     /* entre icono, texto y conteo */
   --ui-tab-count-muted-mix: 70%;                             /* conteo de pestaña inactiva */
   --ui-tabs-trailing-width: 14rem;                           /* ranura `trailing`: 224px */
   --ui-tabs-bar-gap-x: var(--ui-space-4);

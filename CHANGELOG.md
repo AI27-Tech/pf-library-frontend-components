@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+#### 2026:12:02 13:50 — Tabs: variante line, conteo, ranura trailing, foco, activación manual y panel compartido
+**Resumen:** Segundo brief del portal cliente. `Tabs` puede verse como las pestañas del Historial de Viajes y sus medidas, tipografía, grosores y foco se ajustan con tokens. Todo es aditivo: sin los props ni los tokens nuevos, `Tabs` se ve y se comporta como antes.
+**Cambios:**
+- `Tabs`: props `variant` (`default` | `line`), `focusStyle` (`inset` | `outline`), `activationMode` (`automatic` | `manual`) y `sharedPanel`. Tipos `TabsVariant`, `TabsFocusStyle` y `TabsActivationMode`.
+- `Tab`: prop `count`, un número plano de 16 px, tabular, en el color de la pestaña (inactiva: apagado al 70 %). El nombre accesible queda "Todos 15", confirmado con el árbol de accesibilidad de Chromium. La insignia en píldora (`badge`) no cambia.
+- `TabList`: prop `trailing`, una ranura a la derecha dentro de la misma barra con línea inferior. Ancho base de 14 rem y centrada en vertical. Si no cabe, baja por encima de las pestañas (`flex-wrap: wrap-reverse`, 16 px en horizontal y 4 px en vertical). La lista sigue desplazándose en horizontal.
+- `TabPanel` sin `value` es el panel único de `sharedPanel`: siempre montado, con `id` estable y `aria-labelledby` de la pestaña activa. Todas las pestañas lo referencian en `aria-controls`.
+- Variante `line`: separación de 32 px, relleno 12 px × 0, peso 500, activa en primario, hover sin fondo, sin radio y línea activa de 2 px montada sobre la línea de la barra. Medida en Chromium: pestaña de 50 px, igual que el cliente.
+- Foco `outline`: contorno de 2 px primario con desplazamiento de 2 px, con los tokens compartidos `--ui-focus-outline-*` (también para `Table`). La lista reserva espacio libre alrededor de las pestañas para que el contorno no se recorte al desplazarse, sin cambiar la altura de la barra.
+- Tokens: `--ui-tabs-line-width`, `--ui-tab-indicator-width`, `--ui-tab-font-size`, `--ui-tab-count-font-size`, `--ui-tab-count-line-height`, `--ui-tab-count-gap`, `--ui-tab-count-muted-mix`, `--ui-tabs-trailing-width`, `--ui-tabs-bar-gap-x/-y`, `--ui-focus-outline-width/-offset/-color`, `--ui-border-width-medium` y `--ui-font-weight-semibold`. Los que cambian por variante (`--ui-tabs-gap`, `--ui-tabs-padding-inline`, `--ui-tab-padding-x/-y`, `--ui-tab-font-weight`, `--ui-tab-active-color`, `--ui-tab-hover-background`, `--ui-tab-line-height`, `--ui-tab-indicator-color`) no se definen en `:root`: `Tabs` los lee con el valor de su variante como respaldo, así un override desde el `className` siempre gana. La tipografía va en la clase de la pestaña y le gana al reset de `button`.
+- Corrige un defecto de teclado: al montar la pestaña activa, `scrollIntoView` hacía que Chromium tomara ese punto como inicio de la navegación, y el primer Tab se saltaba la lista y caía en el panel. Ahora se desplaza la lista directamente y la pestaña activa sigue visible.
+- Story en tema oscuro y claro: `ThinVersion` (variante `line` con conteo y panel compartido). Pruebas de activación, panel compartido, conteo y ranura en `Tabs.test.tsx`.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Tabs/Tabs.module.css`
+- `src/components/Tabs/Tabs.stories.tsx`
+- `src/components/Tabs/Tabs.test.tsx`
+- `src/components/Tabs/Tabs.tsx`
+- `src/components/Tabs/index.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
 #### 2026:12:02 10:40 — Agrega Card variante gradient, Stat gradient y StatGroup
 **Resumen:** Primer brief del portal cliente: variante `gradient` de `Card` con color principal configurable, `Stat variant="gradient"` y `StatGroup`.
 **Cambios:**

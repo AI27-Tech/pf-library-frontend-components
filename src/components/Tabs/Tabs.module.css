@@ -1,4 +1,13 @@
+/* Tabs.
+   Ajustable con tokens --ui-tab(s)-* (ver src/styles/tokens.css) que se sobrescriben desde el
+   `className` de <Tabs>. Los que cambian por variante se leen aquí con el valor de su variante como
+   respaldo, así un override local siempre gana. La tipografía va en la clase de la pestaña para
+   ganarle al reset `button { font-size: inherit }` de base.css. */
+
 .tabs {
+  --tabs-pi: var(--ui-tabs-padding-inline, 0px);
+  --tabs-room: 0px;
+  --tabs-overlap: 0px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -6,15 +15,29 @@
   color: var(--ui-color-text);
 }
 
+.tabs[data-variant="line"] {
+  --tabs-pi: var(--ui-tabs-padding-inline, var(--ui-space-1));
+  --tabs-overlap: var(--ui-tabs-line-width);
+}
+
+.tabs[data-focus="outline"] {
+  --tabs-room: calc(var(--ui-focus-outline-offset) + var(--ui-focus-outline-width));
+}
+
 .tabList {
   display: flex;
   min-width: 0;
   max-width: 100%;
   align-items: stretch;
-  gap: var(--ui-space-1);
+  gap: var(--ui-tabs-gap, var(--ui-space-1));
+  padding-inline: var(--tabs-pi);
   overflow-x: auto;
-  border-bottom: 1px solid var(--ui-color-border);
+  border-bottom: var(--ui-tabs-line-width) solid var(--ui-color-border);
   scrollbar-width: thin;
+}
+
+.tabs[data-variant="line"] .tabList {
+  gap: var(--ui-tabs-gap, var(--ui-space-6));
 }
 
 .tab {
@@ -22,16 +45,17 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: var(--ui-space-2);
-  padding: var(--ui-space-2) var(--ui-space-3);
+  gap: var(--ui-tab-count-gap);
+  padding: var(--ui-tab-padding-y, var(--ui-space-2)) var(--ui-tab-padding-x, var(--ui-space-3));
   border: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: var(--ui-tab-indicator-width) solid transparent;
   border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
   background: transparent;
   color: var(--ui-color-text-muted);
   font: inherit;
-  font-size: var(--ui-text-body-md-size);
-  font-weight: 600;
+  font-size: var(--ui-tab-font-size);
+  font-weight: var(--ui-tab-font-weight, var(--ui-font-weight-semibold));
+  line-height: var(--ui-tab-line-height, inherit);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -41,8 +65,11 @@
 }
 
 .tab:hover:not(:disabled) {
+  background-color: var(--ui-tab-hover-background, var(--ui-color-surface-container-high));
+}
+
+.tab:hover:not(:disabled):not(.active) {
   color: var(--ui-color-text);
-  background-color: var(--ui-color-surface-container-high);
 }
 
 .tab:focus-visible {
@@ -51,8 +78,8 @@
 }
 
 .active {
-  color: var(--ui-color-text);
-  border-bottom-color: var(--ui-color-primary);
+  color: var(--ui-tab-active-color, var(--ui-color-text));
+  border-bottom-color: var(--ui-tab-indicator-color, var(--ui-color-primary));
 }
 
 .tab:disabled {
@@ -87,6 +114,75 @@
   color: var(--ui-color-text);
   font-size: var(--ui-text-label-md-size);
   font-weight: 700;
+}
+
+.ui-tab-count {
+  color: color-mix(
+    in srgb,
+    var(--ui-color-text-muted) var(--ui-tab-count-muted-mix),
+    transparent
+  );
+  font-size: var(--ui-tab-count-font-size);
+  line-height: var(--ui-tab-count-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.active .ui-tab-count {
+  color: inherit;
+}
+
+/* ── Variante line ───────────────────────────────────────────────────────────
+   Solo texto y línea inferior. */
+.tabs[data-variant="line"] .tab {
+  align-items: baseline;
+  padding: var(--ui-tab-padding-y, var(--ui-space-3)) var(--ui-tab-padding-x, 0);
+  border-radius: 0;
+  font-weight: var(--ui-tab-font-weight, var(--ui-font-weight-medium));
+}
+
+.tabs[data-variant="line"] .tab:hover:not(:disabled) {
+  background-color: var(--ui-tab-hover-background, transparent);
+}
+
+.tabs[data-variant="line"] .active {
+  color: var(--ui-tab-active-color, var(--ui-color-primary));
+}
+
+.tabs[data-variant="line"] .icon {
+  align-self: center;
+}
+
+.tabs[data-focus="outline"] .tab:focus-visible {
+  outline: var(--ui-focus-outline-width) solid var(--ui-focus-outline-color);
+  outline-offset: var(--ui-focus-outline-offset);
+  box-shadow: none;
+}
+
+.ui-tabs-bar {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
+  column-gap: var(--ui-tabs-bar-gap-x);
+  row-gap: var(--ui-tabs-bar-gap-y);
+  min-width: 0;
+  border-bottom: var(--ui-tabs-line-width) solid var(--ui-color-border);
+}
+
+.ui-tabs-bar > .tabList {
+  flex: 0 0 auto;
+  padding-block: var(--tabs-room);
+  padding-inline: max(var(--tabs-pi), var(--tabs-room));
+  margin-block: calc(-1 * var(--tabs-room))
+    calc(-1 * (var(--tabs-room) + var(--tabs-overlap)));
+  border-bottom: 0;
+}
+
+.ui-tabs-trailing {
+  display: flex;
+  flex: 1 1 var(--ui-tabs-trailing-width);
+  justify-content: flex-end;
+  align-self: center;
+  min-width: var(--ui-tabs-trailing-width);
 }
 
 .panel {
