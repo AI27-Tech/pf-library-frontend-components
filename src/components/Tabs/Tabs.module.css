@@ -185,6 +185,32 @@
   min-width: var(--ui-tabs-trailing-width);
 }
 
+.ui-tabs-skeleton {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--ui-tabs-gap, var(--ui-space-1));
+  padding-inline: var(--tabs-pi);
+  height: calc(
+    2 * var(--ui-tab-padding-y, var(--ui-space-2)) + var(--ui-tab-font-size) * var(--ui-line-height, 1.4) +
+      var(--ui-tab-indicator-width)
+  );
+}
+
+.tabs[data-variant="line"] .ui-tabs-skeleton {
+  gap: var(--ui-tabs-gap, var(--ui-space-6));
+  height: calc(
+    2 * var(--ui-tab-padding-y, var(--ui-space-3)) + var(--ui-tab-count-font-size) * var(--ui-tab-count-line-height) +
+      var(--ui-tab-indicator-width)
+  );
+  margin-bottom: calc(-1 * var(--ui-tabs-line-width));
+}
+
+.ui-tabs-skeleton > .ui-tabs-skeleton-item {
+  height: calc(var(--ui-tab-font-size) * var(--ui-line-height, 1.4));
+  border-radius: var(--ui-radius-full);
+}
+
 .panel {
   padding-top: var(--ui-space-4);
 }

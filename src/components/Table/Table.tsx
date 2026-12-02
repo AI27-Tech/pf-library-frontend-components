@@ -1,7 +1,8 @@
-import { ArrowUp, ChevronRight, ChevronsUpDown } from "lucide-react";
-import { Fragment, type ReactNode, type Key } from "react";
+import { ArrowUp, ArrowUpDown, ChevronRight } from "lucide-react";
+import { Fragment, type CSSProperties, type ReactNode, type Key } from "react";
 import styles from "./Table.module.css";
 import { SkeletonRows } from "./SkeletonRows";
+import { Skeleton } from "../Skeleton/Skeleton";
 import { Checkbox } from "../Input/Checkbox";
 import { EmptyState } from "../EmptyState";
 
@@ -63,6 +64,10 @@ const defaultLabels: TableLabels = {
   scrollRegion: "Tabla con desplazamiento horizontal",
 };
 
+/** `default` es la tabla de siempre. `card` es la tarjeta redondeada del portal cliente. */
+export type TableVariant = "default" | "card";
+export type TableDensity = "comfortable" | "compact" | "spacious";
+
 export interface TableProps<T> {
   /** Definiciones de columnas. */
   columns: Column<T>[];
@@ -72,8 +77,8 @@ export interface TableProps<T> {
   rowKey?: (row: T, index: number) => Key;
   /** Estado de ordenamiento controlado. */
   sort?: SortState | null;
-  /** Llamado cuando se hace clic en un encabezado ordenable. */
-  onSortChange?: (sort: SortState) => void;
+  onSortChange?(sort: SortState | null): void;
+  allowUnsort?: boolean;
   /** Llamado cuando se hace clic en una fila. Hace las filas interactivas. */
   onRowClick?: (row: T, index: number) => void;
   /** Conjunto controlado de claves de fila seleccionadas. Habilita la columna de selección. */
@@ -90,7 +95,10 @@ export interface TableProps<T> {
   expandedKeys?: Set<Key>;
   /** Llamado cuando se expande o contrae una fila. */
   onExpandedChange?: (keys: Set<Key>) => void;
-  /** Estado de carga. Muestra filas en skeleton en lugar de datos. */
+  /**
+   * Estado de carga. Muestra filas en skeleton en lugar de datos. Con `variant="card"` se
+   * muestra un solo bloque con el radio de la tarjeta y el alto de `loadingRows` filas.
+   */
   loading?: boolean;
   /** Número de filas en skeleton mientras carga. Por defecto: 5. */
   loadingRows?: number;
@@ -103,16 +111,21 @@ export interface TableProps<T> {
   bulkActions?: (selectedKeys: Set<Key>) => ReactNode;
   /** Textos de la interfaz. Parciales: los no indicados usan los valores en español. */
   labels?: Partial<TableLabels>;
+  /** Aspecto. */
+  variant?: TableVariant;
   /** Densidad de filas. */
-  density?: "comfortable" | "compact";
-  /** Resaltar filas al pasar el mouse. Por defecto: true. */
-  hoverable?: boolean;
+  density?: TableDensity;
+  /**
+   * Resaltar filas al pasar el mouse. `"accent"` usa fondo tenue y una marca lateral en la
+   * primera celda, y también al enfocar un elemento de la fila.
+   */
+  hoverable?: boolean | "accent";
   /**
    * Fija el encabezado al hacer scroll vertical. El contenedor necesita una altura máxima
    * (por ejemplo, vía `className`) para que el scroll ocurra dentro de la tabla. Por defecto: false.
    */
   stickyHeader?: boolean;
-  /** Rayas alternas en las filas. Por defecto: true. */
+  /** Rayas alternas en las filas. Por defecto: true (false con `variant="card"`). */
   striped?: boolean;
   /**
    * Cómo se muestra en pantallas angostas (menos de 640 px de contenedor).
@@ -140,7 +153,7 @@ function columnLabel<T>(col: Column<T>): string {
   return typeof col.header === "string" ? col.header : col.key;
 }
 
-/** Columna ordenable: sin orden activo muestra dos flechas atenuadas; con orden, una sola flecha. */
+/** Columna ordenable: sin orden muestra una flecha doble atenuada; con orden, una sola flecha. */
 function SortIcon({ state }: { state: SortDirection | null }) {
   return (
     <span
@@ -151,7 +164,7 @@ function SortIcon({ state }: { state: SortDirection | null }) {
       )}
       aria-hidden="true"
     >
-      {state === null ? <ChevronsUpDown /> : <ArrowUp />}
+      {state === null ? <ArrowUpDown /> : <ArrowUp />}
     </span>
   );
 }
@@ -162,6 +175,7 @@ export function Table<T>({
   rowKey,
   sort,
   onSortChange,
+  allowUnsort = false,
   onRowClick,
   selectedKeys,
   onSelectionChange,
@@ -173,10 +187,11 @@ export function Table<T>({
   emptyState,
   bulkActions,
   labels: labelsProp,
-  density = "comfortable",
-  hoverable = true,
+  variant = "default",
+  density,
+  hoverable,
   stickyHeader = false,
-  striped = true,
+  striped,
   responsive = "scroll",
   className,
   "aria-label": ariaLabel,
@@ -186,6 +201,11 @@ export function Table<T>({
   const selectable = Boolean(selectedKeys && onSelectionChange);
   const expandable = Boolean(expandedContent);
   const stacked = responsive === "stacked";
+  const isCard = variant === "card";
+  const resolvedDensity: TableDensity = density ?? (isCard ? "spacious" : "comfortable");
+  const resolvedStriped = striped ?? !isCard;
+  const hoverMode =
+    hoverable === false ? null : hoverable === "accent" || isCard ? "accent" : "plain";
 
   const getKey = (row: T, index: number): Key =>
     rowKey ? rowKey(row, index) : index;
@@ -207,9 +227,12 @@ export function Table<T>({
 
   const handleSort = (col: Column<T>) => {
     if (!col.sortable || !onSortChange) return;
-    const nextDirection: SortDirection =
-      sort?.key === col.key && sort.direction === "asc" ? "desc" : "asc";
-    onSortChange({ key: col.key, direction: nextDirection });
+    const current = sort?.key === col.key ? sort.direction : null;
+    if (current === "desc" && allowUnsort) {
+      onSortChange(null);
+      return;
+    }
+    onSortChange({ key: col.key, direction: current === "asc" ? "desc" : "asc" });
   };
 
   const toggleAll = () => {
@@ -232,9 +255,34 @@ export function Table<T>({
   // En modo apilado los roles se declaran a mano: `display: block` puede quitar la semántica de tabla.
   const role = (value: string) => (stacked ? value : undefined);
 
+  const emptyContent = emptyState ?? <EmptyState title={labels.empty} size="sm" />;
+  const isEmpty = !loading && data.length === 0;
+  const emptyAsBlock = isCard && !stacked;
+  
+  if (loading && emptyAsBlock) {
+    return (
+      <div
+        className={cx(styles.wrapper, styles["ui-table-card"], styles["ui-table-card-loading"], className)}
+        data-variant={variant}
+        role="status"
+        aria-busy="true"
+        style={{ "--tbl-skeleton-rows": loadingRows } as CSSProperties}
+      >
+        <span className="ui-sr-only">{ariaLabel ? `${ariaLabel}: ${labels.loading}` : labels.loading}</span>
+        <Skeleton variant="rect" className={styles["ui-table-skeleton-fill"]} />
+      </div>
+    );
+  }
+
   return (
     <div
-      className={cx(styles.wrapper, stacked && styles.stackedWrapper, className)}
+      className={cx(
+        styles.wrapper,
+        isCard && styles["ui-table-card"],
+        stacked && styles.stackedWrapper,
+        className,
+      )}
+      data-variant={variant}
       // En modo scroll el contenedor se desplaza: debe poder enfocarse con teclado y tener nombre.
       tabIndex={stacked ? undefined : 0}
       role={stacked ? undefined : "region"}
@@ -251,9 +299,12 @@ export function Table<T>({
       <table
         className={cx(
           styles.table,
-          styles[`density-${density}`],
-          hoverable && styles.hoverable,
-          striped && styles.striped,
+          resolvedDensity === "spacious"
+            ? styles["ui-density-spacious"]
+            : styles[`density-${resolvedDensity}`],
+          hoverMode === "plain" && styles.hoverable,
+          hoverMode === "accent" && styles["ui-table-accent"],
+          resolvedStriped && styles.striped,
           stickyHeader && styles.stickyHeader,
           stacked && styles.stacked,
         )}
@@ -279,32 +330,39 @@ export function Table<T>({
             )}
             {columns.map((col) => {
               const isSorted = sort?.key === col.key;
+              const sortDir = isSorted ? sort!.direction : null;
               return (
                 <th
                   key={col.key}
                   className={cx(
                     styles.th,
                     alignClass(col.align),
-                    col.sortable && styles.sortable,
                     col.truncate && styles.truncate,
                   )}
                   style={{ width: col.width, minWidth: col.minWidth }}
-                  onClick={col.sortable ? () => handleSort(col) : undefined}
                   aria-sort={
-                    isSorted
-                      ? sort!.direction === "asc"
-                        ? "ascending"
-                        : "descending"
+                    col.sortable
+                      ? sortDir === null
+                        ? "none"
+                        : sortDir === "asc"
+                          ? "ascending"
+                          : "descending"
                       : undefined
                   }
                   role={role("columnheader")}
                 >
-                  <span className={styles.thContent}>
-                    {col.header}
-                    {col.sortable && (
-                      <SortIcon state={isSorted ? sort!.direction : null} />
-                    )}
-                  </span>
+                  {col.sortable ? (
+                    <button
+                      type="button"
+                      className={cx(styles.thContent, styles.sortable)}
+                      onClick={() => handleSort(col)}
+                    >
+                      {col.header}
+                      <SortIcon state={sortDir} />
+                    </button>
+                  ) : (
+                    <span className={styles.thContent}>{col.header}</span>
+                  )}
                 </th>
               );
             })}
@@ -319,11 +377,13 @@ export function Table<T>({
               expandable={expandable}
             />
           ) : data.length === 0 ? (
-            <tr className={stacked ? styles.emptyRow : undefined} role={role("row")}>
-              <td className={styles.state} colSpan={totalCols} role={role("cell")}>
-                {emptyState ?? <EmptyState title={labels.empty} size="sm" />}
-              </td>
-            </tr>
+            emptyAsBlock ? null : (
+              <tr className={stacked ? styles.emptyRow : undefined} role={role("row")}>
+                <td className={styles.state} colSpan={totalCols} role={role("cell")}>
+                  {emptyContent}
+                </td>
+              </tr>
+            )
           ) : (
             data.map((row, rowIndex) => {
               const key = getKey(row, rowIndex);
@@ -411,6 +471,7 @@ export function Table<T>({
           )}
         </tbody>
       </table>
+      {isEmpty && emptyAsBlock && <div className={styles["ui-table-empty"]}>{emptyContent}</div>}
     </div>
   );
 }

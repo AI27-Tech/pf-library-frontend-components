@@ -6,6 +6,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+#### 2026:12:02 15:30 — Estados de carga de Tabs y de Table variante card
+**Resumen:** Esqueletos de carga que ocupan el mismo espacio que el contenido real, para que la página no se mueva al cargar.
+**Cambios:**
+- `Tabs loading`: una pastilla por cada `Tab` hija (5 si no hay), con la línea de la barra debajo. Mide 50 px, igual que la barra real en `line`. No expone pestañas: un lector de pantalla oye "Cargando". La ranura `trailing` se sigue pintando.
+- `Table variant="card" loading`: un solo bloque con radio de 16 px y el alto de `loadingRows` filas (325 px con 5; con 3 filas da 217 px y la tabla real mide 216.9). Sin encabezado ni tabla. En la variante por defecto, `loading` no cambia.
+- Tokens: `--ui-table-skeleton-header-height` y `--ui-table-skeleton-row-height`.
+- Stories `ThinVersionLoading` y `CardLoading` en oscuro y claro. Pruebas en `Tabs.test.tsx` y `Table.test.tsx`.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Table/Table.module.css`
+- `src/components/Table/Table.stories.tsx`
+- `src/components/Table/Table.test.tsx`
+- `src/components/Table/Table.tsx`
+- `src/components/Tabs/Tabs.module.css`
+- `src/components/Tabs/Tabs.stories.tsx`
+- `src/components/Tabs/Tabs.test.tsx`
+- `src/components/Tabs/Tabs.tsx`
+- `src/styles/tokens.css`
+#### 2026:12:02 14:40 — Table: variante card, densidad spacious, orden accesible y foco único
+**Resumen:** Tercer brief del portal cliente. `Table` puede verse como la tabla del Historial de Viajes. Sin los props nuevos, la tabla se ve igual que antes (medido en Chromium contra la versión anterior).
+**Cambios:**
+- `variant="card"`: radio de 16 px, encabezado 12 px con relleno 14×20, celdas 14/20 con relleno 16×20, línea de fila al 60 %, sin cebra, hover `accent` y estado vacío en bloque propio (40×20 px). Medidas verificadas contra el brief.
+- `density="spacious"`: alto libre y rellenos del cliente. `card` la usa por defecto.
+- `hoverable="accent"`: fondo primario al 10 % y marca de 3 px en la primera celda, también con foco dentro de la fila. No cambia el ancho de la celda.
+- Orden: el encabezado ordenable es un `button` dentro del `th`, con `aria-sort` también en `none`. Flecha doble sin orden (`ArrowUpDown`). `allowUnsort` agrega el tercer pulsar, que llama `onSortChange(null)`. Sin `allowUnsort` el ciclo no cambia y nunca llega `null`.
+- Foco único con `--ui-focus-outline-*` en botón de orden, botón de expandir, checkbox de selección, enlaces de celda y región desplazable (contorno interior). Sin transición de color.
+- Tokens: `--ui-radius-2xl`, `--ui-table-spacious-*`, `--ui-table-sort-offset`, `--ui-table-row-accent-width`, `--ui-table-empty-padding-y`. Los que cambian por variante (`--ui-table-radius`, `-header-font-size`, `-cell-font-size`, `-divider-color`, `-row-hover-bg`, entre otros) se sobrescriben desde `className` y no se definen en `:root`.
+- Stories `CardVariant` y `CardEmpty` en oscuro y claro. Pruebas en `Table.test.tsx`.
+**Decisiones que requieren validación:**
+- Sin colores ni fuentes nuevos.
+- `onSortChange` pasa a declararse como método con `SortState | null`, para que un handler `(sort: SortState) => void` siga compilando. Quien active `allowUnsort` debe manejar `null`.
+- `th` ordenable ya no es clicable: solo el botón. Cambia el DOM de toda tabla ordenable, también en la variante por defecto.
+- La flecha doble sin orden es `ArrowUpDown` (antes `ChevronsUpDown`) en todas las variantes.
+- El foco de los elementos de la tabla usa el contorno primario en todas las variantes, no solo en `card`.
+- Los rellenos de 14 y 20 px van en tokens `--ui-table-spacious-*`: `--ui-table-cell-x` conserva su valor actual porque lo usan las densidades de hoy.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Table/Table.module.css`
+- `src/components/Table/Table.stories.tsx`
+- `src/components/Table/Table.test.tsx`
+- `src/components/Table/Table.tsx`
+- `src/components/Table/index.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
 #### 2026:12:02 13:50 — Tabs: variante line, conteo, ranura trailing, foco, activación manual y panel compartido
 **Resumen:** Segundo brief del portal cliente. `Tabs` puede verse como las pestañas del Historial de Viajes y sus medidas, tipografía, grosores y foco se ajustan con tokens. Todo es aditivo: sin los props ni los tokens nuevos, `Tabs` se ve y se comporta como antes.
 **Cambios:**

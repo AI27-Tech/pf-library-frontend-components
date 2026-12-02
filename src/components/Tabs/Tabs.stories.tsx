@@ -191,3 +191,17 @@ export const ThinVersion: Story = {
     );
   },
 };
+
+export const ThinVersionLoading: Story = {
+  render: () => (
+    <BothThemes>
+      <Tabs variant="line" sharedPanel loading>
+        <TabList aria-label="Estado del viaje">
+          {filtros.map(([v, label, count]) => (
+            <Tab key={v} value={v} count={count}>{label}</Tab>
+          ))}
+        </TabList>
+      </Tabs>
+    </BothThemes>
+  ),
+};

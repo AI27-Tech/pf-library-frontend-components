@@ -185,3 +185,63 @@ describe('TabList: barra y ranura trailing', () => {
     expect(screen.getByTestId('raiz')).toHaveAttribute('data-focus', 'inset');
   });
 });
+
+describe('Tabs: cargando', () => {
+  it('muestra una pastilla por pestaña hija, sin exponer pestañas', () => {
+    render(
+      <Tabs defaultValue="a" variant="line" loading data-testid="raiz">
+        <TabList aria-label="Estados">
+          <Tab value="a" count={1}>Alfa</Tab>
+          <Tab value="b" count={2}>Beta</Tab>
+          <Tab value="c" count={3}>Gama</Tab>
+        </TabList>
+      </Tabs>,
+    );
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.queryByText('Alfa')).toBeNull();
+    const estado = screen.getByRole('status');
+    expect(estado).toHaveTextContent('Cargando');
+    expect(estado.querySelectorAll('[aria-hidden="true"]')).toHaveLength(3);
+    expect(screen.getByTestId('raiz')).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('sin pestañas hijas muestra 5 pastillas', () => {
+    render(
+      <Tabs loading>
+        <TabList aria-label="Estados">{null}</TabList>
+      </Tabs>,
+    );
+    expect(screen.getByRole('status').querySelectorAll('[aria-hidden="true"]')).toHaveLength(5);
+  });
+
+  it('la ranura trailing se sigue pintando mientras carga', () => {
+    render(
+      <Tabs loading>
+        <TabList aria-label="Estados" trailing={<span>Acción</span>}>
+          <Tab value="a">Alfa</Tab>
+        </TabList>
+      </Tabs>,
+    );
+    expect(screen.getByText('Acción')).toBeInTheDocument();
+  });
+
+  it('al terminar de cargar vuelven las pestañas', () => {
+    const { rerender } = render(
+      <Tabs defaultValue="a" loading>
+        <TabList aria-label="Estados">
+          <Tab value="a">Alfa</Tab>
+        </TabList>
+      </Tabs>,
+    );
+    rerender(
+      <Tabs defaultValue="a">
+        <TabList aria-label="Estados">
+          <Tab value="a">Alfa</Tab>
+        </TabList>
+      </Tabs>,
+    );
+    expect(screen.getByRole('tab', { name: 'Alfa' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+});

@@ -152,6 +152,8 @@ export { Table } from "./components/Table";
 export type {
   TableProps,
   TableLabels,
+  TableVariant,
+  TableDensity,
   Column,
   SortState,
   SortDirection,

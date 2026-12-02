@@ -1,4 +1,5 @@
 import {
+  Children,
   createContext,
   useContext,
   useEffect,
@@ -10,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { cx } from "../../utils/cx";
+import { Skeleton } from "../Skeleton";
 import styles from "./Tabs.module.css";
 
 /** Aspecto de las pestañas. */
@@ -30,6 +32,8 @@ interface TabsContextValue {
   activationMode: TabsActivationMode;
   /** Hay un solo panel para todas las pestañas. */
   sharedPanel: boolean;
+  /** Se muestran esqueletos en lugar de las pestañas. */
+  loading: boolean;
 }
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -49,6 +53,11 @@ function tabId(baseId: string, value: string) {
 function panelId(baseId: string, value: string) {
   return `${baseId}-panel-${value}`;
 }
+
+/** Anchos de las pastillas del esqueleto. */
+const SKELETON_WIDTHS = ["4.75rem", "5.625rem", "5.625rem", "5.625rem", "5.625rem"];
+/** Pastillas que se muestran. */
+const SKELETON_DEFAULT_COUNT = 5;
 
 function sharedPanelId(baseId: string) {
   return `${baseId}-panel`;
@@ -75,6 +84,7 @@ export interface TabsProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChang
    * (por ejemplo, cuando las pestañas filtran una misma tabla). Las pestañas lo referencian en `aria-controls`.
    */
   sharedPanel?: boolean;
+  loading?: boolean;
   children?: ReactNode;
 }
 
@@ -90,6 +100,7 @@ export function Tabs({
   focusStyle = "inset",
   activationMode = "automatic",
   sharedPanel = false,
+  loading = false,
   className,
   children,
   ...props
@@ -106,12 +117,13 @@ export function Tabs({
 
   return (
     <TabsContext.Provider
-      value={{ active, select, baseId, variant, focusStyle, activationMode, sharedPanel }}
+      value={{ active, select, baseId, variant, focusStyle, activationMode, sharedPanel, loading }}
     >
       <div
         className={cx(styles.tabs, className)}
         data-variant={variant}
         data-focus={focusStyle}
+        aria-busy={loading || undefined}
         {...props}
       >
         {children}
@@ -134,7 +146,7 @@ export interface TabListProps extends HTMLAttributes<HTMLDivElement> {
  * `Home` y `End`. Las pestañas deshabilitadas se omiten.
  */
 export function TabList({ className, children, trailing, onKeyDown, ...props }: TabListProps) {
-  const { variant, focusStyle, activationMode } = useTabsContext("TabList");
+  const { variant, focusStyle, activationMode, loading } = useTabsContext("TabList");
   const listRef = useRef<HTMLDivElement>(null);
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -169,7 +181,19 @@ export function TabList({ className, children, trailing, onKeyDown, ...props }: 
     if (activationMode === "automatic") tabs[next].click();
   }
 
-  const list = (
+  const list = loading ? (
+    <div role="status" aria-busy="true" className={styles["ui-tabs-skeleton"]}>
+      <span className="ui-sr-only">Cargando</span>
+      {Array.from({ length: Children.toArray(children).length || SKELETON_DEFAULT_COUNT }, (_, i) => (
+        <Skeleton
+          key={i}
+          variant="rect"
+          width={SKELETON_WIDTHS[i % SKELETON_WIDTHS.length]}
+          className={styles["ui-tabs-skeleton-item"]}
+        />
+      ))}
+    </div>
+  ) : (
     <div
       ref={listRef}
       role="tablist"
@@ -182,7 +206,7 @@ export function TabList({ className, children, trailing, onKeyDown, ...props }: 
     </div>
   );
 
-  const hasBar = trailing != null || variant === "line" || focusStyle === "outline";
+  const hasBar = loading || trailing != null || variant === "line" || focusStyle === "outline";
   if (!hasBar) return list;
 
   return (

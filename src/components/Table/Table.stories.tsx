@@ -3,6 +3,7 @@ import type { Key } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Table, type Column, type SortState } from "./Table";
 import { Badge } from "../Badge";
+import { Siren } from "lucide-react";
 import { Button } from "../Button";
 import { Pagination } from "../Pagination";
 import { responsiveStory } from "../../stories/responsiveStory";
@@ -480,3 +481,121 @@ const tabletStory: StoryObj<typeof Table<Viaje>> = {
 
 /** Tablet: la misma tabla en 768 px; en el ancho del contenedor se ve como tabla. */
 export const Tablet = responsiveStory("tablet", tabletStory);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Variante card (Historial de Viajes del portal cliente)
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface ViajeHistorial {
+  id: string;
+  ruta: string;
+  estado: "En tránsito" | "Entregado" | "Solicitado";
+  incidencia: boolean;
+}
+
+const viajesHistorial: ViajeHistorial[] = [
+  { id: "VJ-2045", ruta: "Ciudad de México → Monterrey, entrega en patio de maniobras norte", estado: "En tránsito", incidencia: true },
+  { id: "VJ-2044", ruta: "Guadalajara → Puebla", estado: "Entregado", incidencia: false },
+  { id: "VJ-2043", ruta: "Veracruz → Querétaro", estado: "Solicitado", incidencia: false },
+];
+
+const estadoVariante = { "En tránsito": "info", Entregado: "secure", Solicitado: "neutral" } as const;
+
+const columnasViajes: Column<ViajeHistorial>[] = [
+  {
+    key: "id",
+    header: "ID",
+    sortable: true,
+    cell: (v) => (
+      <a href={`#${v.id}`} onClick={(e) => e.stopPropagation()} style={{ color: "var(--ui-color-primary)" }}>
+        {v.id}
+      </a>
+    ),
+  },
+  { key: "ruta", header: "Ruta", accessor: "ruta", sortable: true },
+  {
+    key: "estado",
+    header: "Estado",
+    sortable: true,
+    cell: (v) => <Badge variant={estadoVariante[v.estado]}>{v.estado}</Badge>,
+  },
+  {
+    key: "incidencia",
+    header: "Incidencia",
+    align: "center",
+    cell: (v) => (v.incidencia ? <Siren size={16} aria-label="Con incidencia" /> : null),
+  },
+];
+
+/** Panel con tema fijo, para ver oscuro y claro a la vez. */
+function Tema({ theme, children }: { theme: "dark" | "light"; children: React.ReactNode }) {
+  return (
+    <div
+      data-theme={theme}
+      style={{ padding: "var(--ui-space-5)", background: "var(--ui-color-surface-muted)", color: "var(--ui-color-text)" }}
+    >
+      {children}
+    </div>
+  );
+}
+
+export const CardVariant: Story = {
+  render: () => {
+    const [sort, setSort] = useState<SortState | null>({ key: "id", direction: "asc" });
+    return (
+      <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
+        {(["dark", "light"] as const).map((theme) => (
+          <Tema key={theme} theme={theme}>
+            <Table<ViajeHistorial>
+              variant="card"
+              aria-label={`Historial de viajes, tema ${theme}`}
+              columns={columnasViajes}
+              data={viajesHistorial}
+              rowKey={(v) => v.id}
+              sort={sort}
+              allowUnsort
+              onSortChange={setSort}
+              onRowClick={() => undefined}
+            />
+          </Tema>
+        ))}
+      </div>
+    );
+  },
+};
+
+export const CardEmpty: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
+      {(["dark", "light"] as const).map((theme) => (
+        <Tema key={theme} theme={theme}>
+          <Table<ViajeHistorial>
+            variant="card"
+            aria-label="Historial vacío"
+            columns={columnasViajes}
+            data={[]}
+            emptyState={<span>No hay viajes para mostrar.</span>}
+          />
+        </Tema>
+      ))}
+    </div>
+  ),
+};
+
+export const CardLoading: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
+      {(["dark", "light"] as const).map((theme) => (
+        <Tema key={theme} theme={theme}>
+          <Table<ViajeHistorial>
+            variant="card"
+            aria-label="Historial de viajes"
+            columns={columnasViajes}
+            data={viajesHistorial}
+            loading
+          />
+        </Tema>
+      ))}
+    </div>
+  ),
+};
