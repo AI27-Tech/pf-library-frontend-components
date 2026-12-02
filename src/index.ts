@@ -99,6 +99,7 @@ export type {
 // MessagePanel (LinkedIn-style messaging dock)
 export {
   MessagePanel,
+  FloatingPanelSlot,
   MessageDock,
   MessageDockBar,
   MessageList,
@@ -113,6 +114,10 @@ export {
 } from "./components/MessagePanel";
 export type {
   MessagePanelProps,
+  MessagePanelVariant,
+  FloatingCollapsedAs,
+  FloatingAnchor,
+  FloatingFocusStyle,
   MessageDockProps,
   MessageDockBarProps,
   DockConversation,

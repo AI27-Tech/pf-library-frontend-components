@@ -132,6 +132,7 @@
   --ui-z-dock: 900;
   --ui-z-modal: 1000;
   --ui-z-popover: 1100;
+  --ui-z-floating: 40;
   --ui-z-sidebar: 30;
 
   /* ── Component-specific sizing tokens ──────────────────────────────────
@@ -181,6 +182,14 @@
   --ui-table-skeleton-row-height: 3.375rem;     /* 54px: fila de card */
   --ui-table-empty-padding-y: 2.5rem;        /* 40px: estado vacío de la variante card */
 
+  /* ── Panel de mensajes flotante ─────────────────────────────────────────
+     Comparte con el Sidebar flotante. */
+  --ui-floating-panel-width: 22rem;
+  --ui-floating-panel-width-collapsed: 4.5rem;
+  --ui-floating-panel-header-height: 4.5rem;
+  --ui-floating-bubble-size: 3rem;
+  --ui-floating-bubble-offset: 1rem;
+
   /* ── Alert parpadeante ──────────────────────────────────────────────────
      Todo sale de --alert-tone (el color de la variante). */
   --ui-alert-blink-duration: 1.4s;
@@ -199,7 +208,8 @@
   --ui-floating-padding-y: 1.25rem;           /* 20px */
   --ui-floating-padding-x: 0.875rem;          /* 14px */
   --ui-sidebar-item-height-floating: 2.75rem; /* 44px */
-  --ui-floating-transition: 300ms cubic-bezier(0, 0, 0.2, 1);
+  --ui-floating-duration: 300ms;
+  --ui-floating-transition: var(--ui-floating-duration) cubic-bezier(0, 0, 0.2, 1);
   --ui-floating-fade-delay: 150ms;            /* los textos aparecen después de abrir el ancho */
   --ui-floating-tooltip-gap: 1.25rem;         /* 20px: tarjeta -> tooltip */
   --ui-floating-scrim: rgb(0 0 0 / 0.5);      /* velo bajo 64rem */

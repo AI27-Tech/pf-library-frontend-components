@@ -11,6 +11,8 @@ import type { EstadoConversacion, Mensaje, MensajePendiente } from "./types";
 import { generarClientMessageId } from "./utils";
 import { responsiveStory } from "../../stories/responsiveStory";
 import { Inline } from "../Layout";
+import { Sidebar, SidebarItem } from "../Sidebar";
+import { House, Truck } from "lucide-react";
 
 const meta = {
   title: "Components/MessagePanel",
@@ -634,3 +636,69 @@ const dockTabletStory: Story = {
 
 /** Tablet: un panel expandido y el resto como pestañas en la barra. */
 export const DockTablet: Story = responsiveStory("tablet", dockTabletStory);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Panel flotante (variant="floating")
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Página de ejemplo: barra flotante, contenido y panel flotante son hermanos en un flex en fila. */
+function PaginaFlotante(props: Partial<ComponentProps<typeof MessagePanel>>) {
+  const [barraContraida, setBarraContraida] = useState(true);
+  return (
+    <div style={{ display: "flex", minHeight: "100dvh" }}>
+      <Sidebar
+        variant="floating"
+        aria-label="Principal"
+        header={<strong>AI27</strong>}
+        collapsed={barraContraida}
+        onToggleCollapse={() => setBarraContraida((valor) => !valor)}
+      >
+        <SidebarItem icon={<House />} label="Inicio" active>Inicio</SidebarItem>
+        <SidebarItem icon={<Truck />} label="Viajes">Viajes</SidebarItem>
+      </Sidebar>
+      <main style={{ flex: 1, minWidth: 0, padding: "var(--ui-space-5)" }}>
+        Contenido de la página: el panel de mensajes empuja este contenido cuando es una columna.
+      </main>
+      <PanelDemo variant="floating" {...props} />
+    </div>
+  );
+}
+
+/**
+ * Panel flotante en una página de dos columnas, junto a la barra flotante. `collapsedAs`, `anchor` y
+ * `unreadCount` se cambian desde los controles. Cambia el tema desde la barra de Storybook.
+ */
+export const Flotante: Story = {
+  args: { variant: "floating", collapsedAs: "auto", anchor: "bottom", unreadCount: 0 },
+  argTypes: {
+    collapsedAs: { control: "inline-radio", options: ["auto", "column", "bubble"] },
+    anchor: { control: "inline-radio", options: ["top", "bottom"] },
+    unreadCount: { control: { type: "number", min: 0 } },
+  },
+  render: (args) => (
+    <PaginaFlotante collapsedAs={args.collapsedAs} anchor={args.anchor} unreadCount={args.unreadCount} />
+  ),
+};
+
+/** Contraído como franja de 72 px con mensajes sin leer. El botón va al inicio (`anchor="top"`) o al final. */
+export const FlotanteFranja: Story = {
+  render: () => <PaginaFlotante defaultOpen={false} anchor="top" unreadCount={3} />,
+};
+
+/** Contraído como burbuja: no ocupa lugar. Arriba con 1 mensaje y abajo con 10 (se muestra "9+"). */
+export const FlotanteBurbujas: Story = {
+  render: () => (
+    <div style={{ minHeight: "100dvh", padding: "var(--ui-space-5)" }}>
+      La burbuja flota a 16 px del borde derecho y no ocupa lugar.
+      <PanelDemo variant="floating" collapsedAs="bubble" defaultOpen={false} anchor="top" unreadCount={1} name="Arriba" />
+      <PanelDemo variant="floating" collapsedAs="bubble" defaultOpen={false} anchor="bottom" unreadCount={10} name="Abajo" />
+    </div>
+  ),
+};
+
+const flotanteHojaStory: Story = {
+  render: () => <PaginaFlotante defaultOpen />,
+};
+
+/** A 768 px la hoja se superpone al contenido, sin velo: la página se sigue leyendo y pulsando. Escape la cierra. */
+export const FlotanteHoja: Story = responsiveStory("tablet", flotanteHojaStory);

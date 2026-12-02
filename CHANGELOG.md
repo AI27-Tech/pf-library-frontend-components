@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+#### 2026:12:02 19:30 — MessagePanel: variante flotante (columna o burbuja)
+**Resumen:** Sexto brief del portal cliente, Parte A (la carcasa). `MessagePanel variant="floating"` es una tarjeta de alto completo junto al contenido que se oculta como franja o como burbuja. El muelle de siempre no cambia: medido en Chromium contra la versión anterior, mismos 320 px, radio 8, sombra, encabezado de 48 px, botones y atributos.
+**Cambios:**
+- Props `variant` (`dock` | `floating`), `collapsedAs` (`auto` | `column` | `bubble`), `anchor` (`top` | `bottom`), `icon`, `unreadCount`, `container`, `focusStyle` y `ariaLabel`. `MessagePanel` solo despacha: la variante flotante vive en `FloatingMessagePanel.tsx`.
+- Columna (≥ 64 rem): ranura `sticky` de 376 px, tarjeta de 352 × 876 con radio 12, encabezado de 72 px (título 16/20/600, subtítulo 12/16, botón de 44 px). Contraída es una franja de 72 px (96 con el margen) con el botón al inicio o al final según `anchor`. El ancho se anima 300 ms y el contenido sigue montado durante la salida y se desvanece en 200 ms.
+- Burbuja de 48 px fija a 16 px del borde (arriba o abajo según `anchor`); no ocupa lugar. Bajo 64 rem, cualquier `collapsedAs` da burbuja y la expansión es una hoja a 12 px de los bordes, sin velo. Escape la cierra y devuelve el foco al botón de expandir; en escritorio con la columna no cierra.
+- Indicador de sin leer (solo contraído): 20 × 20, `--ui-color-danger` sobre `--ui-color-on-danger`, "9+" desde 10. El número es `aria-hidden` y la cuenta va en la descripción del botón, así su nombre no cambia. Textos nuevos en `labels` (`collapsePanel`, `expandPanel`, `unreadOne`, `unreadMany`).
+- La hoja conserva el ajuste a `visualViewport` del teclado en pantalla (medido: con el teclado simulado queda en la zona visible).
+- `container` pinta el panel por portal; `FloatingPanelSlot` es la ranura (se oculta vacía y no ocupa lugar si el panel flota). Sin `container` no hay portal.
+- Tokens: `--ui-floating-panel-*`, `--ui-floating-bubble-*`, `--ui-floating-duration` y `--ui-z-floating`. Reutiliza `--ui-floating-inset`, `--ui-shadow-floating` y `--ui-floating-transition` del Sidebar flotante. Sin colores nuevos.
+- Stories `Flotante` (con controles, junto a la barra flotante), `FlotanteFranja`, `FlotanteBurbujas` y `FlotanteHoja`. 23 pruebas nuevas.
+**Respuestas a las preguntas abiertas:**
+- "Arriba o abajo": se implementó como el brief la define (burbuja y franja contraída). El botón de contraer del panel expandido queda en el encabezado y el panel expandido ocupa todo el alto. Si Diseño quiere otra cosa, es un cambio aparte.
+- Parte B (hilo y compositor nuevos): queda para un segundo paso. La Parte A funciona con `MessageThread` y `MessageComposer` actuales.
+- `collapsedAs="column"` bajo 64 rem fuerza la burbuja: aceptado.
+**Pendiente:**
+- El título se declara a 600 en la propia clase (el reset de encabezados de `base.css` no le gana).
+- El estado inicial lo decide quien usa el componente (`open` / `defaultOpen`); la librería no sigue el ancho de la ventana.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/MessagePanel/FloatingMessagePanel.module.css`
+- `src/components/MessagePanel/FloatingMessagePanel.test.tsx`
+- `src/components/MessagePanel/FloatingMessagePanel.tsx`
+- `src/components/MessagePanel/MessagePanel.stories.tsx`
+- `src/components/MessagePanel/MessagePanel.tsx`
+- `src/components/MessagePanel/index.ts`
+- `src/components/MessagePanel/labels.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
 #### 2026:12:02 18:20 — Alert: parpadeo (`blink`)
 **Resumen:** Séptimo brief del portal cliente. `Alert` puede parpadear como las emergencias en atención, para que el cliente borre su animación propia. Sin `blink`, `Alert` no cambia: no hay atributos, variable ni regla de animación.
 **Cambios:**
