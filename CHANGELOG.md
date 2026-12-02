@@ -6,6 +6,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.3.0-beta.3] — 2026-12-02
+### Agregado
+- **`Card` variante `gradient`** (`tone`, `gradientColor`): tarjeta con degradado cuyo color principal es una entrada (un tono del tema o cualquier color CSS). El texto blanco cumple 4.5:1 con cualquier color y en los dos temas. **`Stat variant="gradient"`** (`size`) y **`StatGroup`** (cuadrícula que responde al ancho de su contenedor).
+- **`Tabs`**: variante `line`, `count` plano en `Tab`, ranura `trailing` en `TabList`, `focusStyle` (`inset` | `outline`), `activationMode="manual"`, `sharedPanel` (un `TabPanel` sin `value`) y `loading`.
+- **`Table`**: variante `card`, densidad `spacious`, `hoverable="accent"`, `allowUnsort` (tercer estado del orden) y `loading` en bloque único para `card`.
+- **`Sidebar`**: variante `floating` (tarjeta flotante con tooltip al contraer y modo superpuesto bajo 64 rem), `typography`, `focusStyle`, `togglePosition`, `collapseLabel` y `expandLabel`.
+- **`MessagePanel variant="floating"`**: panel de alto completo que se oculta como franja o burbuja (`collapsedAs`, `anchor`, `icon`, `unreadCount`, `container`, `focusStyle`, `ariaLabel`) y **`FloatingPanelSlot`**.
+- **`Alert`**: parpadeo con `blink`, `blinkIterations` y `blinkPaused`. Sin parpadeo con movimiento reducido ni colores forzados; la duración nunca baja de 1 s.
+- **`Input` y `DateInput`**: prop `format` (validación de captura) y `sanitizeInput`.
+- Tokens nuevos: `--ui-gradient-*`, `--ui-tab(s)-*`, `--ui-table-*`, `--ui-floating-*`, `--ui-sidebar-*`, `--ui-alert-blink-*`, `--ui-focus-outline-*`, `--ui-radius-2xl` y `-3xl`, `--ui-shadow-floating`, `--ui-z-sidebar` y `--ui-z-floating`. Los valores por defecto no cambian lo que ya existía.
+### Cambiado
+- **`Table`**: el encabezado ordenable es un `button` dentro del `th` (antes el clic iba en el `th`) y lleva `aria-sort="none"` sin orden. La flecha doble sin orden es `ArrowUpDown` (antes `ChevronsUpDown`). El foco del botón de ordenar, del de expandir, del checkbox y de los enlaces de celda usa el contorno primario en todas las variantes.
+- **`Table`**: `onSortChange` se declara como método y recibe `SortState | null`. Un handler `(sort: SortState) => void` sigue compilando; solo recibe `null` quien activa `allowUnsort`.
+- **`Sidebar`**: el botón de contraer lleva `aria-controls`. La barra fija no cambia.
+- `--ui-shadow-gradient-card` reutiliza `--ui-shadow-floating`, con el mismo valor.
+### Arreglado
+- **`Tabs`**: el primer Tab se saltaba la lista y caía en el panel, porque `scrollIntoView` movía el punto de partida de la navegación por teclado. Ahora se desplaza la lista directamente.
+- `build:lib` excluye `src/stories`; las clases nuevas de `SortableFieldList` llevan prefijo `ui-`.
+### Pendiente de validación de Diseño
+- Colores literales nuevos, iguales en los dos temas: `--ui-gradient-on` y `--ui-gradient-shade`, `--ui-floating-scrim` y las sombras `--ui-shadow-floating` y `--ui-shadow-floating-tooltip`.
+- `--ui-alert-blink-bg-mix` queda en 38 %, no en 42 %, para que el texto de `warning` y `success` cumpla AA en el pico.
+- `mobile="rail" | "drawer"` en `Sidebar` no se ofrece, y la Parte B del panel de mensajes (hilo y compositor nuevos) queda para un segundo paso.
+### Registro de cambios
+#### 2026:12:02 20:40 — chore: bump version to 0.3.0-beta.3
+**Resumen:** Sube la versión a `0.3.0-beta.3` y pasa `[Unreleased]` a la sección de esa versión, con el resumen "Agregado", "Cambiado" y "Arreglado".
+**Cambios:**
+- `package.json`: `version` pasa de `0.3.0-beta.2` a `0.3.0-beta.3`.
+- `CHANGELOG.md`: nueva sección `[0.3.0-beta.3] — 2026-12-02` y `[Unreleased]` vacío.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `package.json`
 #### 2026:12:02 20:10 — Stories: el tema lo cambia el botón Light/Dark de Storybook
 **Resumen:** Las stories nuevas mostraban el tema oscuro y el claro a la vez en la página. Ahora muestran un solo bloque y siguen el botón Light/Dark de la barra de Storybook, como el resto de la librería.
 **Cambios:**
