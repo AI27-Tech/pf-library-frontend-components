@@ -6,6 +6,8 @@ import selectStyles from "./SelectCustom.module.css";
 import { cx, type InputSize } from "./utils";
 import type { InputState } from "./Input";
 import { SelectSearchable } from "./SelectSearchable";
+import { useControlSize } from "./formContext";
+import { widthStyle, type ControlWidth } from "./width";
 
 export interface SelectOption {
   label: string;
@@ -16,6 +18,12 @@ export interface SelectOption {
 export interface SelectProps {
   /** Size of the select. */
   size?: InputSize;
+  /** Ancho del campo. */
+  width?: ControlWidth;
+  /** Ancho mínimo del campo. */
+  minWidth?: string;
+  /** Ancho máximo del campo. */
+  maxWidth?: string;
   /** Marks the field as invalid (also sets aria-invalid). Equivale a `state="error"`. */
   invalid?: boolean;
   /** Estado de validación: error (rojo), warning (naranja), success (verde). */
@@ -61,7 +69,10 @@ export function Select(props: SelectProps) {
 }
 
 function SelectDefault({
-  size = "md",
+  size: sizeProp,
+  width,
+  minWidth,
+  maxWidth,
   invalid = false,
   state,
   readOnly = false,
@@ -76,6 +87,7 @@ function SelectDefault({
   className,
   selectRef,
 }: SelectProps) {
+  const size = useControlSize(sizeProp);
   const effectiveState = invalid ? "error" : state;
   const interactive = !disabled && !readOnly;
   const [isOpen, setIsOpen] = useState(false);
@@ -121,6 +133,7 @@ function SelectDefault({
       ref={selectRef || dropdownRef}
       className={selectStyles.selectCustom}
       data-size={size}
+      style={widthStyle(width, minWidth, maxWidth)}
     >
       <button
         id={id}

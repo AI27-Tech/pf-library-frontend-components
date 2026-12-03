@@ -5,6 +5,8 @@ import selectStyles from "./SelectCustom.module.css";
 import { filterOptions } from "./filterOptions";
 import type { SelectOption, SelectProps } from "./Select";
 import { cx } from "./utils";
+import { useControlSize } from "./formContext";
+import { widthStyle } from "./width";
 
 export type SelectSearchableProps = SelectProps;
 
@@ -18,7 +20,10 @@ function firstEnabledIndex(options: SelectOption[]): number {
  * opciones y las flechas, Enter, Escape y Tab controlan la lista.
  */
 export function SelectSearchable({
-  size = "md",
+  size: sizeProp,
+  width,
+  minWidth,
+  maxWidth,
   invalid = false,
   state,
   readOnly = false,
@@ -35,6 +40,7 @@ export function SelectSearchable({
   searchPlaceholder,
   noResultsText = "Sin resultados",
 }: SelectSearchableProps) {
+  const size = useControlSize(sizeProp);
   const effectiveState = invalid ? "error" : state;
   const listboxId = useId();
   const [isOpen, setIsOpen] = useState(false);
@@ -142,7 +148,12 @@ export function SelectSearchable({
   const displayText = isEditing ? query : selectedLabel;
 
   return (
-    <div ref={selectRef} className={selectStyles.selectCustom} data-size={size}>
+    <div
+      ref={selectRef}
+      className={selectStyles.selectCustom}
+      data-size={size}
+      style={widthStyle(width, minWidth, maxWidth)}
+    >
       <div
         className={cx(
           styles.field,

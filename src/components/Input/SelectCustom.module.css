@@ -1,7 +1,8 @@
 .selectCustom {
   position: relative;
   display: inline-flex;
-  width: 100%;
+  width: var(--ui-control-width, 100%);
+  max-width: 100%;
 }
 
 .trigger {
@@ -9,18 +10,19 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--ui-space-2, 0.5rem);
-  width: 100%;
-  padding: var(--ui-space-2, 0.5rem) var(--ui-space-3, 0.75rem);
+  min-height: var(--ui-control-min-height, 0);
   border: 1px solid var(--ui-color-border, #2d3748);
-  border-radius: var(--ui-radius, 0.25rem);
+  border-radius: var(--ui-control-radius, var(--ui-radius, 0.25rem));
   background-color: var(--ui-color-surface, #1c222e);
   color: var(--ui-color-text, #e2e8f0);
   font-family: var(--ui-font-family, inherit);
-  font-size: inherit;
   cursor: pointer;
   transition: border-color var(--ui-transition, 0.15s ease), box-shadow var(--ui-transition, 0.15s ease);
 }
 
+.selectCustom > .trigger {
+  width: 100%;
+}
 .trigger:hover:not(:disabled) {
   border-color: var(--ui-color-primary, #7c9df0);
 }
@@ -200,7 +202,7 @@
 /* Movil: disparador de al menos 44 px y texto de 1rem; las listas no pasan del alto visible. */
 @media (max-width: 39.99rem) {
   .trigger {
-    min-height: var(--ui-touch-target-min);
+    min-height: max(var(--ui-touch-target-min), var(--ui-control-min-height, 0px));
     font-size: 1rem;
   }
   .listContainer {

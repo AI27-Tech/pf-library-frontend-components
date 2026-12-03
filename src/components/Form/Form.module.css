@@ -1,15 +1,32 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-5, 1.5rem);
+  gap: var(--form-gap, var(--ui-form-gap, var(--ui-space-5, 1.5rem)));
   font-family: var(--ui-font-family, inherit);
+}
+
+/* Preajuste de formularios grandes. */
+.form[data-size="lg"] {
+  --form-gap: var(--ui-form-gap, 2.5rem);
+  --form-section-gap: var(--ui-form-section-gap, var(--ui-space-5, 1.5rem));
+  --form-legend-size: var(--ui-form-legend-font-size, var(--ui-font-size-lg, 0.9375rem));
+  --form-legend-line: var(--ui-form-legend-line-height, 1.3);
+  --form-legend-mb: var(--ui-form-legend-margin-bottom, var(--ui-space-4, 1rem));
+  --form-field-gap: var(--ui-form-field-gap, var(--ui-space-2, 0.5rem));
+  --form-row-gap: var(--ui-form-row-gap, var(--ui-space-5, 1.5rem));
+  --ui-control-radius: var(--ui-form-control-radius, var(--ui-radius-lg, 0.5rem));
+  --ui-control-min-height: var(--ui-form-control-height, 3.0625rem); /* 49 px */
+}
+
+.form[data-responsive="container"] {
+  container: ui-form / inline-size;
 }
 
 /* Grupos de campos relacionados con una leyenda opcional */
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-4, 1rem);
+  gap: var(--form-section-gap, var(--ui-form-section-gap, var(--ui-space-4, 1rem)));
   border: none;
   margin: 0;
   padding: 0;
@@ -18,9 +35,10 @@
 
 .legend {
   padding: 0;
-  margin-bottom: var(--ui-space-1, 0.25rem);
-  font-size: var(--ui-font-size-md, 0.9375rem);
-  font-weight: 600;
+  margin-bottom: var(--form-legend-mb, var(--ui-form-legend-margin-bottom, var(--ui-space-1, 0.25rem)));
+  font-size: var(--form-legend-size, var(--ui-form-legend-font-size, var(--ui-font-size-md, 0.8125rem)));
+  font-weight: var(--ui-form-legend-font-weight, 600);
+  line-height: var(--form-legend-line, var(--ui-form-legend-line-height, inherit));
   color: var(--ui-color-text, #e2e8f0);
 }
 
@@ -33,8 +51,9 @@
 /* Una fila que distribuye campos uno al lado del otro, envolviendo en pantallas pequeñas */
 .row {
   display: grid;
-  gap: var(--ui-space-4, 1rem);
-  grid-template-columns: repeat(var(--form-row-cols, 2), minmax(0, 1fr));
+  gap: var(--form-row-gap, var(--ui-form-row-gap, var(--ui-space-4, 1rem)));
+  grid-template-columns: var(--form-row-template, repeat(var(--form-row-cols, 2), minmax(0, 1fr)));
+  align-items: var(--form-row-align, stretch);
 }
 /* Desde tablet, los campos de una fila comparten filas (etiqueta, control, ayuda) con subgrid,
    para que los controles queden alineados aunque una etiqueta ocupe mas lineas. */
@@ -43,11 +62,17 @@
     display: grid;
     grid-row: span 3;
     grid-template-rows: subgrid;
-    row-gap: var(--ui-space-1, 0.25rem);
+    row-gap: var(--form-field-gap, var(--ui-form-field-gap, var(--ui-space-1, 0.25rem)));
   }
 }
 
 @media (max-width: 39.99rem) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@container ui-form (max-width: 39.99rem) {
   .row {
     grid-template-columns: 1fr;
   }
@@ -93,7 +118,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: var(--ui-font-size-md, 0.9375rem);
+  font-size: var(--ui-font-size-md, 0.8125rem);
   font-weight: 600;
   cursor: pointer;
 }
@@ -116,7 +141,7 @@
 .content {
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-4, 1rem);
+  gap: var(--form-section-gap, var(--ui-form-section-gap, var(--ui-space-4, 1rem)));
 }
 
 .content[hidden] {

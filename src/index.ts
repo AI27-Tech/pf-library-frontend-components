@@ -27,6 +27,7 @@ export type {
   SwitchProps,
   FormFieldProps,
   InputSize,
+  ControlWidth,
   InputFormat,
 } from "./components/Input";
 

@@ -12,6 +12,8 @@ import {
 } from "react";
 import inputStyles from "../Input/Input.module.css";
 import { cx, type InputSize } from "../Input/utils";
+import { useControlSize } from "../Input/formContext";
+import { wrapperWidthStyle, type ControlWidth } from "../Input/width";
 import { Popover } from "../Popover/Popover";
 import styles from "./TimePicker.module.css";
 import {
@@ -69,7 +71,14 @@ export interface TimePickerProps {
   closeDropdownOnPresetSelect?: boolean;
   /** Muestra un botón para borrar la hora. */
   clearable?: boolean;
+  /** Tamaño. */
   size?: InputSize;
+  /** Ancho del campo. */
+  width?: ControlWidth;
+  /** Ancho mínimo del campo. */
+  minWidth?: string;
+  /** Ancho máximo del campo. */
+  maxWidth?: string;
   invalid?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
@@ -137,7 +146,10 @@ export function TimePicker({
   presets,
   closeDropdownOnPresetSelect = true,
   clearable = false,
-  size = "md",
+  size: sizeProp,
+  width = "full",
+  minWidth,
+  maxWidth,
   invalid = false,
   disabled = false,
   readOnly = false,
@@ -146,6 +158,7 @@ export function TimePicker({
   "aria-describedby": describedBy,
   className,
 }: TimePickerProps) {
+  const size = useControlSize(sizeProp);
   const generatedId = useId();
   const panelId = `${generatedId}-horas`;
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -420,7 +433,12 @@ export function TimePicker({
   }
 
   return (
-    <div ref={anchorRef} className={cx(styles.root, className)} onBlur={handleBlur}>
+    <div
+      ref={anchorRef}
+      className={cx(styles.root, className)}
+      style={wrapperWidthStyle(width, minWidth, maxWidth)}
+      onBlur={handleBlur}
+    >
       <div
         className={cx(
           inputStyles.field,
@@ -429,6 +447,7 @@ export function TimePicker({
           disabled && inputStyles.disabled,
           styles.container,
         )}
+        data-size={size}
       >
         {fields.map((field, index) => (
           <Fragment key={field}>

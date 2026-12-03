@@ -182,6 +182,15 @@
   --ui-table-skeleton-row-height: 3.375rem;     /* 54px: fila de card */
   --ui-table-empty-padding-y: 2.5rem;        /* 40px: estado vacío de la variante card */
 
+  /* ── Formularios ────────────────────────────────────────────────────────
+     Ganchos que se sobrescriben desde el contenedor (className en Form).
+     Ancho de un campo: prop `width`. */
+  --ui-control-width-xs: 6rem;   /*  96px */
+  --ui-control-width-sm: 10rem;  /* 160px */
+  --ui-control-width-md: 16rem;  /* 256px */
+  --ui-control-width-lg: 24rem;  /* 384px */
+  --ui-control-width-xl: 32rem;  /* 512px */
+
   /* ── Panel de mensajes flotante ─────────────────────────────────────────
      Comparte con el Sidebar flotante. */
   --ui-floating-panel-width: 22rem;

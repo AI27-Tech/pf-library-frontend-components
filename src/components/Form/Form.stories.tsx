@@ -10,6 +10,8 @@ import { Button } from "../Button";
 import { Checkbox } from "../Input/Checkbox";
 import { DateInput } from "../DatePicker/DateInput";
 import { TimePicker } from "../DatePicker/TimePicker";
+import { MapPin } from "lucide-react";
+import { SortableFieldList } from "../SortableList";
 import { responsiveStory } from "../../stories/responsiveStory";
 import { LONG_TOKEN, viaje } from "../../stories/responsiveFixtures";
 
@@ -318,3 +320,113 @@ const tabletStory: Story = {
   ),
 };
 export const Tablet: Story = responsiveStory("tablet", tabletStory);
+
+export const LargeForm: Story = {
+  args: { children: null },
+  render: () => {
+    const [items, setItems] = useState([{ id: "i1", label: "Elemento 1" }]);
+    const [activo, setActivo] = useState(true);
+    return (
+      <div style={{ width: 734, maxWidth: "calc(100vw - 2rem)" }}>
+        <Form size="lg" responsive="container" aria-label="Formulario grande">
+          <FormSection title="Texto">
+            <FormField label="Con icono" required>
+              <Input startAdornment={<MapPin />} placeholder="Escribe aquí" />
+            </FormField>
+            <FormField label="Área de texto">
+              <Textarea placeholder="Escribe aquí" />
+            </FormField>
+            <SortableFieldList
+              items={items}
+              onReorder={setItems}
+              onRemove={(item) => setItems((prev) => prev.filter((i) => i.id !== item.id))}
+              onAdd={() => setItems((prev) => [...prev, { id: `i${prev.length + 1}`, label: `Elemento ${prev.length + 1}` }])}
+              addLabel="Agregar otro"
+              slotLabel={(index) => `Elemento ${index + 1}`}
+              renderField={() => <Input placeholder="Valor" />}
+            />
+          </FormSection>
+          <FormSection title="Selección">
+            <FormRow>
+              <FormField label="Lista">
+                <Select options={[{ label: "Uno", value: "1" }]} defaultValue="1" />
+              </FormField>
+              <FormField label="Lista con valor pendiente" required>
+                <Select placeholder="Selecciona" options={[{ label: "Uno", value: "1" }]} />
+              </FormField>
+            </FormRow>
+            <Switch size="sm" label="Interruptor" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
+            <Checkbox label="Casilla" />
+          </FormSection>
+          <FormSection title="Fecha y hora">
+            <FormRow>
+              <FormField label="Fecha" required>
+                <DateInput />
+              </FormField>
+              <FormField label="Hora" required>
+                <TimePicker format="12h" />
+              </FormField>
+            </FormRow>
+          </FormSection>
+        </Form>
+      </div>
+    );
+  },
+};
+
+export const LabelEnd: Story = {
+  args: { children: null },
+  render: () => (
+    <Form size="lg">
+      {[760, 360].map((px) => (
+        <div key={px} style={{ width: px, maxWidth: "none" }}>
+          <FormField
+            label={`Destino final (${px} px)`}
+            labelEnd={<Switch size="sm" label="Seguimiento con múltiples destinos" />}
+          >
+            <Input placeholder="Dirección" />
+          </FormField>
+        </div>
+      ))}
+    </Form>
+  ),
+};
+
+export const Widths: Story = {
+  args: { children: null },
+  render: () => (
+    <Form>
+      {(["xs", "sm", "md", "lg", "xl", "auto", "12rem", "40%", "full"] as const).map((width) => (
+        <FormField key={width} label={`width="${width}"`} helpText="La ayuda toma el ancho del campo.">
+          <Input width={width} placeholder={width} />
+        </FormField>
+      ))}
+      <FormField label="Fecha de 12 rem junto a hora de 10 rem" width="auto">
+        <div style={{ display: "flex", gap: "var(--ui-space-3)" }}>
+          <DateInput width="12rem" />
+          <TimePicker width="10rem" />
+        </div>
+      </FormField>
+    </Form>
+  ),
+};
+
+/** Filas con columnas desiguales, una sola columna y alineación vertical. */
+export const UnequalRows: Story = {
+  args: { children: null },
+  render: () => (
+    <Form size="lg">
+      <FormRow columns="2fr 1fr">
+        <FormField label="Calle"><Input placeholder="2fr" /></FormField>
+        <FormField label="Número"><Input placeholder="1fr" /></FormField>
+      </FormRow>
+      <FormRow columns="1fr auto" align="end">
+        <FormField label="Correo" helpText="Con ayuda de dos líneas que alarga el campo."><Input placeholder="1fr" /></FormField>
+        <FormField label="Código" width="xs"><Input placeholder="auto" /></FormField>
+      </FormRow>
+      <FormRow columns={2}>
+        <FormField label="Un solo hijo" align="end" width="md"><Input /></FormField>
+      </FormRow>
+    </Form>
+  ),
+};
