@@ -1,10 +1,11 @@
 import { ChevronDown } from "lucide-react";
-import { useEffect, useId, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import styles from "./Input.module.css";
 import selectStyles from "./SelectCustom.module.css";
 import { filterOptions } from "./filterOptions";
 import type { SelectOption, SelectProps } from "./Select";
-import { cx } from "./utils";
+import { cx, mergeRefs } from "./utils";
+import { Popover } from "../Popover/Popover";
 import { useControlSize } from "./formContext";
 import { widthStyle } from "./width";
 
@@ -43,6 +44,8 @@ export function SelectSearchable({
   const size = useControlSize(sizeProp);
   const effectiveState = invalid ? "error" : state;
   const listboxId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useMemo(() => mergeRefs(rootRef, selectRef), [selectRef]);
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [query, setQuery] = useState("");
@@ -149,7 +152,7 @@ export function SelectSearchable({
 
   return (
     <div
-      ref={selectRef}
+      ref={setRoot}
       className={selectStyles.selectCustom}
       data-size={size}
       style={widthStyle(width, minWidth, maxWidth)}
@@ -194,8 +197,15 @@ export function SelectSearchable({
         </span>
       </div>
 
-      {isOpen && !disabled && (
-        <div className={selectStyles.dropdown}>
+      <Popover
+        anchorRef={rootRef}
+        open={isOpen && !disabled}
+        onClose={closeAndRestore}
+        matchAnchorWidth
+        role="dialog"
+        aria-label="Opciones"
+        className={cx(selectStyles["ui-select-popover"], selectStyles[`ui-select-popover-${size}`])}
+      >
           <div id={listboxId} role="listbox" className={selectStyles.listContainer}>
             {visible.map((option, index) => {
               const isSelected = selectedValue === option.value;
@@ -231,8 +241,7 @@ export function SelectSearchable({
               {noResultsText}
             </div>
           )}
-        </div>
-      )}
+      </Popover>
     </div>
   );
 }

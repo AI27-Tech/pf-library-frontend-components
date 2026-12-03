@@ -1,9 +1,10 @@
 import { ChevronDown } from "lucide-react";
 import type { Ref } from "react";
-import { useRef, useState, useEffect } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import styles from "./Input.module.css";
 import selectStyles from "./SelectCustom.module.css";
-import { cx, type InputSize } from "./utils";
+import { cx, mergeRefs, type InputSize } from "./utils";
+import { Popover } from "../Popover/Popover";
 import type { InputState } from "./Input";
 import { SelectSearchable } from "./SelectSearchable";
 import { useControlSize } from "./formContext";
@@ -94,31 +95,14 @@ function SelectDefault({
   const [internalValue, setInternalValue] = useState<string | number | undefined>(
     defaultValue ?? (placeholder ? "" : undefined),
   );
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useMemo(() => mergeRefs(rootRef, selectRef), [selectRef]);
+  const close = useCallback(() => setIsOpen(false), []);
 
   const isControlled = controlledValue !== undefined;
   const selectedValue = isControlled ? controlledValue : internalValue;
   const selectedOption = options.find((opt) => opt.value === selectedValue);
   const displayLabel = selectedOption?.label || placeholder || "Select...";
-
-  // Handle clicks outside the dropdown
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => {
-        document.removeEventListener("mousedown", handleClickOutside);
-      };
-    }
-  }, [isOpen]);
 
   const handleSelect = (optionValue: string | number) => {
     if (!isControlled) {
@@ -130,7 +114,7 @@ function SelectDefault({
 
   return (
     <div
-      ref={selectRef || dropdownRef}
+      ref={setRoot}
       className={selectStyles.selectCustom}
       data-size={size}
       style={widthStyle(width, minWidth, maxWidth)}
@@ -163,8 +147,15 @@ function SelectDefault({
         </span>
       </button>
 
-      {isOpen && !disabled && (
-        <div className={selectStyles.dropdown}>
+      <Popover
+        anchorRef={rootRef}
+        open={isOpen && !disabled}
+        onClose={close}
+        matchAnchorWidth
+        role="dialog"
+        aria-label="Opciones"
+        className={cx(selectStyles["ui-select-popover"], selectStyles[`ui-select-popover-${size}`])}
+      >
           <div className={selectStyles.listContainer}>
             {placeholder && (
               <div className={selectStyles.option}>
@@ -198,8 +189,7 @@ function SelectDefault({
               </div>
             ))}
           </div>
-        </div>
-      )}
+      </Popover>
     </div>
   );
 }

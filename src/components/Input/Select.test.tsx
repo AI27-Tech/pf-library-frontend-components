@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Select, type SelectOption } from './Select';
+import { Modal } from '../Modal/Modal';
 import { filterOptions, normalizeText } from './filterOptions';
 
 const paises: SelectOption[] = [
@@ -168,5 +169,32 @@ describe('Select (variante buscable)', () => {
   it('marca aria-invalid cuando invalid es verdadero', () => {
     render(<Select variant="searchable" options={paises} invalid />);
     expect(screen.getByRole('combobox')).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('Select dentro de un Modal', () => {
+  it.each(['default', 'searchable'] as const)('la lista %s sale del modal, para que no la recorte', async (variant) => {
+    render(
+      <Modal open onClose={() => {}} title="Datos">
+        <Select variant={variant} options={paises} placeholder="Elige" />
+      </Modal>,
+    );
+    await userEvent.click(variant === 'default' ? screen.getByRole('button', { name: 'Elige' }) : screen.getByRole('combobox'));
+    const lista = screen.getByRole('dialog', { name: 'Opciones' });
+    expect(screen.getByRole('dialog', { name: 'Datos' })).not.toContainElement(lista);
+    expect(lista.parentElement).toBe(document.body);
+  });
+
+  it('Escape cierra solo la lista y deja el modal abierto', async () => {
+    const onClose = vi.fn();
+    render(
+      <Modal open onClose={onClose} title="Datos">
+        <Select options={paises} placeholder="Elige" />
+      </Modal>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Elige' }));
+    await userEvent.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: 'Opciones' })).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

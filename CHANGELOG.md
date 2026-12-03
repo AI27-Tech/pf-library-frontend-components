@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
 ## [0.3.0-beta.3] — 2026-12-02
 ### Agregado
 - **`Card` variante `gradient`** (`tone`, `gradientColor`): tarjeta con degradado cuyo color principal es una entrada (un tono del tema o cualquier color CSS). El texto blanco cumple 4.5:1 con cualquier color y en los dos temas. **`Stat variant="gradient"`** (`size`) y **`StatGroup`** (cuadrícula que responde al ancho de su contenedor).
@@ -16,19 +17,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Alert`**: parpadeo con `blink`, `blinkIterations` y `blinkPaused`. Sin parpadeo con movimiento reducido ni colores forzados; la duración nunca baja de 1 s.
 - **`Input` y `DateInput`**: prop `format` (validación de captura) y `sanitizeInput`.
 - Tokens nuevos: `--ui-gradient-*`, `--ui-tab(s)-*`, `--ui-table-*`, `--ui-floating-*`, `--ui-sidebar-*`, `--ui-alert-blink-*`, `--ui-focus-outline-*`, `--ui-radius-2xl` y `-3xl`, `--ui-shadow-floating`, `--ui-z-sidebar` y `--ui-z-floating`. Los valores por defecto no cambian lo que ya existía.
+- **`Form size="lg"`**: preajuste de formularios grandes. Fija 40 px entre secciones, 24 px entre filas, título de sección de 15 px, etiquetas en mayúsculas pequeñas, 8 px entre etiqueta y control, radio de 8 px y alto mínimo de 49 px, y propaga `size="lg"` a `Input`, `Select`, `Textarea`, `DateInput`, `TimePicker` y `DateTimeInput`. Un `size` propio del control gana. No cambia `Switch`, `Checkbox` ni `Radio`. Sin `size`, el formulario se ve igual que antes.
+- **`Form responsive="container"`**: las filas se apilan según el ancho del propio formulario (menos de 40 rem) y no el de la ventana. Por defecto sigue siendo `"viewport"`.
+- **`width`, `minWidth` y `maxWidth`** en `Input`, `Select`, `Textarea`, `DateInput`, `TimePicker` y `FormField`: `"full"` (por defecto), `"auto"`, `"xs"` a `"xl"` o una longitud CSS. Nunca desbordan su contenedor. Tipo exportado: `ControlWidth`.
+- **`FormField`**: `labelEnd` (control a la derecha de la etiqueta; con menos de 40 rem de ancho baja debajo del control, a 12 px), `labelVariant` (`"default"` | `"caps"`) y `align` (`"start"` | `"center"` | `"end"`).
+- **`FormRow`**: `columns` acepta una plantilla (`"2fr 1fr"`) y `align` alinea en vertical campos de distinta altura.
+- **`SortableFieldList`**: dentro de `Form size="lg"` la etiqueta de cada posición usa el estilo de etiqueta de campo, con 24 px entre posiciones y 16 px hasta el botón de agregar.
+- Tokens nuevos: `--ui-form-*` (ver `tokens.css`), `--ui-control-radius`, `--ui-control-min-height` y `--ui-control-width-xs` a `-xl` (6, 10, 16, 24 y 32 rem).
+- **`Select`** (las dos variantes): la lista de opciones se muestra en un `Popover`, fuera del campo y encima de un `Modal` o de cualquier contenedor con `overflow`, que antes la recortaban. Tiene el ancho del campo, se abre arriba si abajo no cabe y `Escape` cierra solo la lista. La clase `dropdown` queda sin uso y se conserva por compatibilidad.
 ### Cambiado
 - **`Table`**: el encabezado ordenable es un `button` dentro del `th` (antes el clic iba en el `th`) y lleva `aria-sort="none"` sin orden. La flecha doble sin orden es `ArrowUpDown` (antes `ChevronsUpDown`). El foco del botón de ordenar, del de expandir, del checkbox y de los enlaces de celda usa el contorno primario en todas las variantes.
 - **`Table`**: `onSortChange` se declara como método y recibe `SortState | null`. Un handler `(sort: SortState) => void` sigue compilando; solo recibe `null` quien activa `allowUnsort`.
 - **`Sidebar`**: el botón de contraer lleva `aria-controls`. La barra fija no cambia.
 - `--ui-shadow-gradient-card` reutiliza `--ui-shadow-floating`, con el mismo valor.
+- **`TimePicker`** llena su columna por defecto (`width="full"`), como `DateInput`; antes medía lo de su contenido. El segmento AM/PM pasa de 2.6 em a 3.4 em y las acciones del campo tienen 8 px de separación. En móvil aplica el alto táctil mínimo de 44 px, como los demás campos.
+- **`DateTimeInput`** ya no fija `size="md"` por defecto: toma el del `Form` o `md`.
 ### Arreglado
 - **`Tabs`**: el primer Tab se saltaba la lista y caía en el panel, porque `scrollIntoView` movía el punto de partida de la navegación por teclado. Ahora se desplaza la lista directamente.
 - `build:lib` excluye `src/stories`; las clases nuevas de `SortableFieldList` llevan prefijo `ui-`.
+- **`Select`** ahora respeta `size`: `.sm`, `.md` y `.lg` de `Input` aplican al disparador (antes `SelectCustom` fijaba su propio relleno y letra). Un `Select size="sm"` ahora sí es más chico.
+- **`Switch`**: `size="sm"` y `size="lg"` ahora cambian la pista y la bolita (la regla del tamaño por defecto les ganaba).
+- Valores de respaldo que no coincidían con su token: título de sección (13 px) y etiqueta de `FormField` (12 px).
 ### Pendiente de validación de Diseño
 - Colores literales nuevos, iguales en los dos temas: `--ui-gradient-on` y `--ui-gradient-shade`, `--ui-floating-scrim` y las sombras `--ui-shadow-floating` y `--ui-shadow-floating-tooltip`.
 - `--ui-alert-blink-bg-mix` queda en 38 %, no en 42 %, para que el texto de `warning` y `success` cumpla AA en el pico.
 - `mobile="rail" | "drawer"` en `Sidebar` no se ofrece, y la Parte B del panel de mensajes (hilo y compositor nuevos) queda para un segundo paso.
+- Escala `--ui-control-width-*`: 6, 10, 16, 24 y 32 rem son una propuesta.
+- `labelEnd` baja debajo del control a 40 rem, no a 28 rem como pedía el brief: el test de breakpoints solo admite 40 y 64 rem.
+- El apilado por contenedor es opt-in (`responsive="container"`): un formulario junto a una barra o un panel puede quedar en 394 px y entonces se apila. Hacerlo por defecto cambiaría los formularios del portal interno dentro de modales.
+- `size="lg"` no se propaga a `Switch`: su `lg` mide 3 rem; se usa `sm`.
+- Alto de `lg`: con el interlineado de 1.4 de la librería el control medía 47 px; se fijó un alto mínimo de 49 px dentro de `Form size="lg"` (también en móvil).
+- La letra de las opciones de `Select` sigue el tamaño del campo (13 px en `md`); antes heredaba la de la página.
 ### Registro de cambios
+#### 2026:12:02 21:30 — Select: la lista ya no se recorta dentro de un Modal
+**Resumen:** La lista de `Select` y `Select variant="searchable"` pasa a un `Popover` (portal a `body`, posición fija), así que no la recorta un modal ni un ancestro con `overflow`.
+**Cambios:**
+- `Select.tsx` y `SelectSearchable.tsx` usan `Popover` con `matchAnchorWidth`; se quitan el cierre por clic fuera propio y la posición absoluta. `mergeRefs` en `Input/utils.ts` conserva `selectRef`.
+- `SelectCustom.module.css`: clases `ui-select-popover` (y `-sm`, `-lg` para el tamaño de letra de las opciones).
+- Story `Modal › WithSelect` y pruebas en `Select.test.tsx`.
+**Decisiones que requieren validación:**
+- La lista se abre arriba si abajo no cabe, y su letra sigue el tamaño del campo (13 px en `md`, antes heredaba la de la página).
+**Archivos modificados:**
+- `src/components/Input/{Select.tsx,SelectSearchable.tsx,SelectCustom.module.css,utils.ts,Select.test.tsx}`
+- `src/components/Modal/Modal.stories.tsx`
+- `docs/css-classes.manifest.json`
+#### 2026:12:02 21:00 — Form size="lg", anchos ajustables y ranura de etiqueta
+**Resumen:** `Form size="lg"`, anchos ajustables, ranura al final de la etiqueta y correcciones de `Select`, `Switch`, `TimePicker` y `SortableFieldList`.
+**Cambios:**
+- Contexto `FormContext` (`Input/formContext.ts`) y utilidades de ancho (`Input/width.ts`).
+- Nuevas props y tokens descritos arriba; stories `LargeForm`, `LabelEnd`, `Widths` y `UnequalRows`; pruebas en `Form/Form.test.tsx`.
+**Archivos modificados:**
+- `src/components/Form/*`, `src/components/Input/*`, `src/components/DatePicker/{DateInput,DateTimeInput,TimePicker}.*`, `src/components/SortableList/SortableFieldList.*`
+- `src/styles/tokens.css`, `src/index.ts`, `docs/css-classes.manifest.json`
 #### 2026:12:02 20:40 — chore: bump version to 0.3.0-beta.3
 **Resumen:** Sube la versión a `0.3.0-beta.3` y pasa `[Unreleased]` a la sección de esa versión, con el resumen "Agregado", "Cambiado" y "Arreglado".
 **Cambios:**
