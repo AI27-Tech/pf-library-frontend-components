@@ -25,6 +25,7 @@ export function SelectSearchable({
   width,
   minWidth,
   maxWidth,
+  listLabel,
   invalid = false,
   state,
   readOnly = false,
@@ -202,11 +203,15 @@ export function SelectSearchable({
         open={isOpen && !disabled}
         onClose={closeAndRestore}
         matchAnchorWidth
-        role="dialog"
-        aria-label="Opciones"
+        role="presentation"
         className={cx(selectStyles["ui-select-popover"], selectStyles[`ui-select-popover-${size}`])}
       >
-          <div id={listboxId} role="listbox" className={selectStyles.listContainer}>
+          <div
+            id={listboxId}
+            role="listbox"
+            aria-label={listLabel ?? searchPlaceholder ?? placeholder ?? "Opciones"}
+            className={selectStyles.listContainer}
+          >
             {visible.map((option, index) => {
               const isSelected = selectedValue === option.value;
               return (

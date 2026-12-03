@@ -45,8 +45,31 @@ describe('Select (variante por defecto)', () => {
     const onChange = vi.fn();
     render(<Select options={paises} placeholder="Elige" onChange={onChange} />);
     await userEvent.click(screen.getByRole('button', { name: 'Elige' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Argentina' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Argentina' }));
     expect(onChange).toHaveBeenCalledWith('ar');
+  });
+
+  it('la lista es un listbox con etiqueta y el disparador la anuncia', async () => {
+    render(<Select options={paises} placeholder="Elige" />);
+    const disparador = screen.getByRole('button', { name: 'Elige' });
+    expect(disparador).toHaveAttribute('aria-haspopup', 'listbox');
+    expect(disparador).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(disparador);
+    const lista = screen.getByRole('listbox', { name: 'Elige' });
+    expect(disparador).toHaveAttribute('aria-expanded', 'true');
+    expect(disparador).toHaveAttribute('aria-controls', lista.id);
+    expect(screen.getByRole('option', { name: 'México' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.getByRole('option', { name: 'España' })).toBeDisabled();
+  });
+
+  it('listLabel cambia el nombre de la lista; sin placeholder queda "Opciones"', async () => {
+    const { unmount } = render(<Select options={paises} placeholder="Elige" listLabel="Países" />);
+    await userEvent.click(screen.getByRole('button'));
+    expect(screen.getByRole('listbox', { name: 'Países' })).toBeInTheDocument();
+    unmount();
+    render(<Select options={paises} />);
+    await userEvent.click(screen.getByRole('button'));
+    expect(screen.getByRole('listbox', { name: 'Opciones' })).toBeInTheDocument();
   });
 
   it('defaultValue con placeholder muestra el label de la opción por defecto', () => {
@@ -57,6 +80,16 @@ describe('Select (variante por defecto)', () => {
 });
 
 describe('Select (variante buscable)', () => {
+  it('listLabel y searchPlaceholder nombran la lista', async () => {
+    const { unmount } = render(<Select variant="searchable" options={paises} listLabel="Países" />);
+    await userEvent.click(screen.getByRole('combobox'));
+    expect(screen.getByRole('listbox', { name: 'Países' })).toBeInTheDocument();
+    unmount();
+    render(<Select variant="searchable" options={paises} searchPlaceholder="Buscar país" />);
+    await userEvent.click(screen.getByRole('combobox'));
+    expect(screen.getByRole('listbox', { name: 'Buscar país' })).toBeInTheDocument();
+  });
+
   it('expone un combobox con atributos ARIA del patrón listbox', async () => {
     render(<Select variant="searchable" options={paises} placeholder="Elige" />);
     const campo = screen.getByRole('combobox');
@@ -173,16 +206,52 @@ describe('Select (variante buscable)', () => {
 });
 
 describe('Select dentro de un Modal', () => {
+  function abrir(variant: 'default' | 'searchable') {
+    return userEvent.click(
+      variant === 'default' ? screen.getByRole('button', { name: 'Elige' }) : screen.getByRole('combobox'),
+    );
+  }
+
   it.each(['default', 'searchable'] as const)('la lista %s sale del modal, para que no la recorte', async (variant) => {
     render(
       <Modal open onClose={() => {}} title="Datos">
         <Select variant={variant} options={paises} placeholder="Elige" />
       </Modal>,
     );
-    await userEvent.click(variant === 'default' ? screen.getByRole('button', { name: 'Elige' }) : screen.getByRole('combobox'));
-    const lista = screen.getByRole('dialog', { name: 'Opciones' });
+    await abrir(variant);
+    const lista = screen.getByRole('listbox', { name: 'Elige' });
     expect(screen.getByRole('dialog', { name: 'Datos' })).not.toContainElement(lista);
-    expect(lista.parentElement).toBe(document.body);
+    expect(lista.parentElement?.parentElement).toBe(document.body);
+  });
+
+  it.each(['default', 'searchable'] as const)('elegir una opción %s no cierra el modal', async (variant) => {
+    const onClose = vi.fn();
+    const onChange = vi.fn();
+    render(
+      <Modal open onClose={onClose} title="Datos">
+        <Select variant={variant} options={paises} placeholder="Elige" onChange={onChange} />
+      </Modal>,
+    );
+    await abrir(variant);
+    await userEvent.click(screen.getByRole('option', { name: 'Argentina' }));
+    expect(onChange).toHaveBeenCalledWith('ar');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Datos' })).toBeInTheDocument();
+  });
+
+  it.each(['default', 'searchable'] as const)('un clic fuera de la lista %s la cierra sin cerrar el modal', async (variant) => {
+    const onClose = vi.fn();
+    render(
+      <Modal open onClose={onClose} title="Datos" closeOnOverlayClick={false}>
+        <p>Texto del modal</p>
+        <Select variant={variant} options={paises} placeholder="Elige" />
+      </Modal>,
+    );
+    await abrir(variant);
+    await userEvent.click(screen.getByText('Texto del modal'));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('Escape cierra solo la lista y deja el modal abierto', async () => {
@@ -192,9 +261,9 @@ describe('Select dentro de un Modal', () => {
         <Select options={paises} placeholder="Elige" />
       </Modal>,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Elige' }));
+    await abrir('default');
     await userEvent.keyboard('{Escape}');
-    expect(screen.queryByRole('dialog', { name: 'Opciones' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
 });

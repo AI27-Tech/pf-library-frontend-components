@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import type { Ref } from "react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import styles from "./Input.module.css";
 import selectStyles from "./SelectCustom.module.css";
 import { cx, mergeRefs, type InputSize } from "./utils";
@@ -21,6 +21,7 @@ export interface SelectProps {
   size?: InputSize;
   /** Ancho del campo. */
   width?: ControlWidth;
+  listLabel?: string;
   /** Ancho mínimo del campo. */
   minWidth?: string;
   /** Ancho máximo del campo. */
@@ -74,6 +75,7 @@ function SelectDefault({
   width,
   minWidth,
   maxWidth,
+  listLabel,
   invalid = false,
   state,
   readOnly = false,
@@ -95,6 +97,7 @@ function SelectDefault({
   const [internalValue, setInternalValue] = useState<string | number | undefined>(
     defaultValue ?? (placeholder ? "" : undefined),
   );
+  const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const setRoot = useMemo(() => mergeRefs(rootRef, selectRef), [selectRef]);
   const close = useCallback(() => setIsOpen(false), []);
@@ -136,6 +139,9 @@ function SelectDefault({
         disabled={disabled}
         aria-invalid={effectiveState === "error" || undefined}
         aria-describedby={describedBy}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? listId : undefined}
         type="button"
       >
         <span className={selectStyles.displayValue}>{displayLabel}</span>
@@ -152,15 +158,21 @@ function SelectDefault({
         open={isOpen && !disabled}
         onClose={close}
         matchAnchorWidth
-        role="dialog"
-        aria-label="Opciones"
+        role="presentation"
         className={cx(selectStyles["ui-select-popover"], selectStyles[`ui-select-popover-${size}`])}
       >
-          <div className={selectStyles.listContainer}>
+          <div
+            id={listId}
+            role="listbox"
+            aria-label={listLabel ?? placeholder ?? "Opciones"}
+            className={selectStyles.listContainer}
+          >
             {placeholder && (
               <div className={selectStyles.option}>
                 <button
                   type="button"
+                  role="option"
+                  aria-selected={false}
                   className={selectStyles.optionButton}
                   disabled
                   onClick={() => {}}
@@ -180,6 +192,8 @@ function SelectDefault({
               >
                 <button
                   type="button"
+                  role="option"
+                  aria-selected={selectedValue === option.value}
                   className={selectStyles.optionButton}
                   disabled={option.disabled}
                   onClick={() => !option.disabled && handleSelect(option.value)}

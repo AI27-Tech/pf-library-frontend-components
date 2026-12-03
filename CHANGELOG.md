@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`FormRow`**: `columns` acepta una plantilla (`"2fr 1fr"`) y `align` alinea en vertical campos de distinta altura.
 - **`SortableFieldList`**: dentro de `Form size="lg"` la etiqueta de cada posición usa el estilo de etiqueta de campo, con 24 px entre posiciones y 16 px hasta el botón de agregar.
 - Tokens nuevos: `--ui-form-*` (ver `tokens.css`), `--ui-control-radius`, `--ui-control-min-height` y `--ui-control-width-xs` a `-xl` (6, 10, 16, 24 y 32 rem).
-- **`Select`** (las dos variantes): la lista de opciones se muestra en un `Popover`, fuera del campo y encima de un `Modal` o de cualquier contenedor con `overflow`, que antes la recortaban. Tiene el ancho del campo, se abre arriba si abajo no cabe y `Escape` cierra solo la lista. La clase `dropdown` queda sin uso y se conserva por compatibilidad.
+- **`Select`** (las dos variantes): la lista de opciones se muestra en un `Popover`, fuera del campo y encima de un `Modal` o de cualquier contenedor con `overflow`, que antes la recortaban. Tiene el ancho del campo, se abre arriba si abajo no cabe y `Escape` cierra solo la lista. La lista es un `listbox` con opciones `role="option"` (en la variante por defecto siguen siendo `button`); el disparador lleva `aria-haspopup`, `aria-expanded` y `aria-controls`. Prop nueva `listLabel` para el nombre de la lista (por defecto el `placeholder` o `"Opciones"`). `Popover` acepta `role="presentation"`. La clase `dropdown` queda sin uso y se conserva por compatibilidad.
 ### Cambiado
 - **`Table`**: el encabezado ordenable es un `button` dentro del `th` (antes el clic iba en el `th`) y lleva `aria-sort="none"` sin orden. La flecha doble sin orden es `ArrowUpDown` (antes `ChevronsUpDown`). El foco del botón de ordenar, del de expandir, del checkbox y de los enlaces de celda usa el contorno primario en todas las variantes.
 - **`Table`**: `onSortChange` se declara como método y recibe `SortState | null`. Un handler `(sort: SortState) => void` sigue compilando; solo recibe `null` quien activa `allowUnsort`.
@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `build:lib` excluye `src/stories`; las clases nuevas de `SortableFieldList` llevan prefijo `ui-`.
 - **`Select`** ahora respeta `size`: `.sm`, `.md` y `.lg` de `Input` aplican al disparador (antes `SelectCustom` fijaba su propio relleno y letra). Un `Select size="sm"` ahora sí es más chico.
 - **`Switch`**: `size="sm"` y `size="lg"` ahora cambian la pista y la bolita (la regla del tamaño por defecto les ganaba).
-- Valores de respaldo que no coincidían con su token: título de sección (13 px) y etiqueta de `FormField` (12 px).
+- Valores de respaldo que no coincidían con su token: título de sección (`--ui-font-size-md`) y etiqueta de `FormField` (`--ui-font-size-sm`).
 ### Pendiente de validación de Diseño
 - Colores literales nuevos, iguales en los dos temas: `--ui-gradient-on` y `--ui-gradient-shade`, `--ui-floating-scrim` y las sombras `--ui-shadow-floating` y `--ui-shadow-floating-tooltip`.
 - `--ui-alert-blink-bg-mix` queda en 38 %, no en 42 %, para que el texto de `warning` y `success` cumpla AA en el pico.
@@ -47,18 +47,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - El apilado por contenedor es opt-in (`responsive="container"`): un formulario junto a una barra o un panel puede quedar en 394 px y entonces se apila. Hacerlo por defecto cambiaría los formularios del portal interno dentro de modales.
 - `size="lg"` no se propaga a `Switch`: su `lg` mide 3 rem; se usa `sm`.
 - Alto de `lg`: con el interlineado de 1.4 de la librería el control medía 47 px; se fijó un alto mínimo de 49 px dentro de `Form size="lg"` (también en móvil).
-- La letra de las opciones de `Select` sigue el tamaño del campo (13 px en `md`); antes heredaba la de la página.
+- La letra de las opciones de `Select` sigue el tamaño del campo (`sm`, `md` o `lg`, con `--ui-font-size-sm`, `-md` y `-lg`); antes heredaba la de la página.
+- En la variante por defecto de `Select` las opciones pasan de `button` a `role="option"`: quien las consulta con `getByRole('button')` debe usar `getByRole('option')`. No hay navegación con flechas en esa variante (ya no la había).
+- Los fallbacks hexadecimales (`var(--ui-color-text, #e2e8f0)`) que esta versión había agregado en `Sidebar`, `Table`, `MessagePanel` flotante y `FormField` se quitaron, como en la entrada de `Visor CSS` anterior. Los tokens `--ui-color-*` y `--ui-focus-outline-color` existen en `:root` y en los dos `data-theme`; se midieron los colores en dos temas y no cambia ninguno. Hace falta cargar `styles.css`.
 ### Registro de cambios
 #### 2026:12:02 21:30 — Select: la lista ya no se recorta dentro de un Modal
 **Resumen:** La lista de `Select` y `Select variant="searchable"` pasa a un `Popover` (portal a `body`, posición fija), así que no la recorta un modal ni un ancestro con `overflow`.
 **Cambios:**
 - `Select.tsx` y `SelectSearchable.tsx` usan `Popover` con `matchAnchorWidth`; se quitan el cierre por clic fuera propio y la posición absoluta. `mergeRefs` en `Input/utils.ts` conserva `selectRef`.
 - `SelectCustom.module.css`: clases `ui-select-popover` (y `-sm`, `-lg` para el tamaño de letra de las opciones).
-- Story `Modal › WithSelect` y pruebas en `Select.test.tsx`.
+- Story `Modal › WithSelect` y pruebas en `Select.test.tsx`: la lista sale del modal, elegir una opción y hacer clic fuera no cierran el modal, `Escape` cierra solo la lista.
+- Revisión: la lista pasa de `role="dialog"` con etiqueta fija a `listbox` con `listLabel`; se quitan los fallbacks hexadecimales nuevos.
 **Decisiones que requieren validación:**
-- La lista se abre arriba si abajo no cabe, y su letra sigue el tamaño del campo (13 px en `md`, antes heredaba la de la página).
+- La lista se abre arriba si abajo no cabe, y su letra sigue el tamaño del campo (`sm`, `md` o `lg`); antes heredaba la de la página.
 **Archivos modificados:**
-- `src/components/Input/{Select.tsx,SelectSearchable.tsx,SelectCustom.module.css,utils.ts,Select.test.tsx}`
+- `src/components/Input/{Select.tsx,SelectSearchable.tsx,SelectCustom.module.css,utils.ts,Select.test.tsx}`, `src/components/Popover/Popover.tsx`
+- `src/components/{Sidebar,Table,MessagePanel,Input}/*.module.css` (solo los fallbacks hexadecimales)
 - `src/components/Modal/Modal.stories.tsx`
 - `docs/css-classes.manifest.json`
 #### 2026:12:02 21:00 — Form size="lg", anchos ajustables y ranura de etiqueta

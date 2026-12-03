@@ -24,7 +24,7 @@
   --label-weight: var(--ui-text-label-md-weight, 600);
   --label-tracking: var(--ui-text-label-md-tracking, 0.05em);
   --label-transform: uppercase;
-  --label-color: var(--ui-color-text-muted, #94a3b8);
+  --label-color: var(--ui-color-text-muted);
 }
 .label {
   min-width: 0;
@@ -34,7 +34,7 @@
   font-weight: var(--ui-form-label-font-weight, var(--label-weight, 600));
   letter-spacing: var(--ui-form-label-letter-spacing, var(--label-tracking, normal));
   text-transform: var(--label-transform, none);
-  color: var(--ui-form-label-color, var(--label-color, var(--ui-color-text, #e2e8f0)));
+  color: var(--ui-form-label-color, var(--label-color, var(--ui-color-text)));
 }
 .required {
   color: var(--ui-color-danger, #fca5a5);

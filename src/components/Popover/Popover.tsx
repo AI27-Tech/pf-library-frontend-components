@@ -28,7 +28,7 @@ export interface PopoverProps {
   /** Iguala el ancho del popover al ancho del ancla. */
   matchAnchorWidth?: boolean;
   /** Rol ARIA del contenedor. Por defecto: "dialog". */
-  role?: "dialog" | "listbox" | "menu";
+  role?: "dialog" | "listbox" | "menu" | "presentation";
   /** Etiqueta de accesibilidad del contenedor. */
   "aria-label"?: string;
   id?: string;
