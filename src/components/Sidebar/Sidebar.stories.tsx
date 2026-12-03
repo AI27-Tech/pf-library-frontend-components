@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { userEvent, within } from "storybook/test";
 import { House, Package, Settings, Truck, Users } from "lucide-react";
 import { Sidebar, SidebarGroup, SidebarItem, SidebarTrigger } from "./Sidebar";
 import { responsiveStory } from "../../stories/responsiveStory";
@@ -214,3 +215,60 @@ const tabletStory: Story = {
 
 /** Tablet: la barra va contraída a iconos. */
 export const Tablet: Story = responsiveStory("tablet", tabletStory);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Variante flotante
+// ─────────────────────────────────────────────────────────────────────────────
+
+function FloatingShell({
+  defaultCollapsed,
+  ...props
+}: Partial<React.ComponentProps<typeof Sidebar>> & { defaultCollapsed?: boolean }) {
+  const [active, setActive] = useState("viajes");
+  const [collapsed, setCollapsed] = useState(defaultCollapsed ?? false);
+  const row = (id: string, label: string, icon: ReactNode) => (
+    <SidebarItem icon={icon} label={label} active={active === id} onClick={() => setActive(id)}>
+      {label}
+    </SidebarItem>
+  );
+  return (
+    <div style={{ display: "flex", minHeight: "100dvh" }}>
+      <Sidebar
+        variant="floating"
+        aria-label="Principal"
+        header={<strong>AI27</strong>}
+        footer={row("config", "Configuración", <Settings />)}
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed((value) => !value)}
+        {...props}
+      >
+        {row("inicio", "Inicio", <House />)}
+        {row("viajes", "Viajes", <Truck />)}
+        {row("unidades", "Unidades", <Package />)}
+        {row("equipo", "Equipo", <Users />)}
+      </Sidebar>
+      <main style={{ flex: 1, minWidth: 0, padding: "var(--ui-space-5)" }}>
+        Sección activa: <strong>{active}</strong>
+      </main>
+    </div>
+  );
+}
+
+export const Floating: Story = {
+  args: { variant: "floating", typography: "comfortable", focusStyle: "outline", togglePosition: "top" },
+  argTypes: {
+    typography: { control: "inline-radio", options: ["compact", "comfortable"] },
+    focusStyle: { control: "inline-radio", options: ["ring", "outline"] },
+    togglePosition: { control: "inline-radio", options: ["top", "bottom"] },
+  },
+  parameters: { layout: "fullscreen" },
+  render: (args) => <FloatingShell typography={args.typography} focusStyle={args.focusStyle} togglePosition={args.togglePosition} />,
+};
+
+export const FloatingCollapsed: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => <FloatingShell defaultCollapsed typography="comfortable" focusStyle="outline" />,
+  play: async ({ canvasElement }) => {
+    await userEvent.hover(within(canvasElement).getByRole("button", { name: "Viajes" }));
+  },
+};

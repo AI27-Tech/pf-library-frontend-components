@@ -62,7 +62,7 @@ export function DateTimeInput({
   max,
   dateProps,
   timeProps,
-  size = "md",
+  size,
   invalid = false,
   disabled = false,
   readOnly = false,

@@ -117,8 +117,42 @@
     transform: translate(-50%, -50%);
   }
 }
+/* Parpadeo. Solo se declara el pico: 0 % y 100 % son el estilo de reposo de la variante.
+   El halo es una sombra, así que no mueve el diseño. */
+@keyframes ui-alert-blink {
+  50% {
+    border-color: var(--alert-tone);
+    background-color: color-mix(
+      in oklab,
+      var(--alert-tone) var(--ui-alert-blink-bg-mix, 42%),
+      transparent
+    );
+    box-shadow: 0 0 0 var(--ui-alert-blink-ring-width, 4px)
+      color-mix(in oklab, var(--alert-tone) var(--ui-alert-blink-ring-mix, 38%), transparent);
+  }
+}
+
+.alert[data-blink] {
+  animation: ui-alert-blink max(1s, var(--ui-alert-blink-duration, 1.4s))
+    var(--ui-alert-blink-easing, ease-in-out) var(--alert-blink-iterations, infinite) none;
+}
+
+.alert[data-blink][data-blink-paused] {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .alert[data-blink] {
+    animation: none;
+  }
+
   .close {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .alert[data-blink] {
+    animation: none;
   }
 }

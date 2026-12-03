@@ -1,9 +1,20 @@
-import { useId, useState, type FormHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import {
+  useId,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type FormHTMLAttributes,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
 import { ChevronDown } from "lucide-react";
 import styles from "./Form.module.css";
-import { cx } from "../Input/utils";
+import { cx, type InputSize } from "../Input/utils";
+import { FormContext } from "../Input/formContext";
 
 export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
+  size?: InputSize;
+  responsive?: "viewport" | "container";
   children: ReactNode;
 }
 
@@ -11,11 +22,19 @@ export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
  * Envolvedor de diseño para formularios. Agnóstico respecto a la gestión del estado — funciona con
  * inputs controlados, React Hook Form, o formularios sin control simples.
  */
-export function Form({ className, children, ...props }: FormProps) {
+export function Form({ size, responsive = "viewport", className, children, ...props }: FormProps) {
+  const context = useMemo(() => ({ size, captionLabels: size === "lg" }), [size]);
   return (
-    <form className={cx(styles.form, className)} {...props}>
-      {children}
-    </form>
+    <FormContext.Provider value={context}>
+      <form
+        className={cx(styles.form, className)}
+        data-size={size === "lg" ? size : undefined}
+        data-responsive={responsive === "container" ? responsive : undefined}
+        {...props}
+      >
+        {children}
+      </form>
+    </FormContext.Provider>
   );
 }
 
@@ -91,24 +110,32 @@ export function FormSection({
 }
 
 export interface FormRowProps extends HTMLAttributes<HTMLDivElement> {
-  /** Número de columnas en pantallas amplias. Por defecto: 2. */
-  columns?: number;
+  /**
+   * Columnas en pantallas amplias. Por defecto: 2.
+   */
+  columns?: number | string;
+  /** Alineación vertical de campos de distinta altura. */
+  align?: "stretch" | "start" | "center" | "end";
 }
 
 /** Distribuye múltiples campos lado a lado, apilándose en pantallas pequeñas. */
 export function FormRow({
   columns = 2,
+  align,
   className,
   children,
   style,
   ...props
 }: FormRowProps) {
+  const rowStyle: CSSProperties = {
+    ...(typeof columns === "number"
+      ? { ["--form-row-cols" as string]: columns }
+      : { ["--form-row-template" as string]: columns }),
+    ...(align !== undefined && { ["--form-row-align" as string]: align }),
+    ...style,
+  };
   return (
-    <div
-      className={cx(styles.row, className)}
-      style={{ ["--form-row-cols" as string]: columns, ...style }}
-      {...props}
-    >
+    <div className={cx(styles.row, className)} style={rowStyle} {...props}>
       {children}
     </div>
   );

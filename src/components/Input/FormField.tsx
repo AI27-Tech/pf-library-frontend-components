@@ -1,4 +1,5 @@
 import {
+  useContext,
   useId,
   cloneElement,
   isValidElement,
@@ -7,6 +8,8 @@ import {
 } from "react";
 import styles from "./FormField.module.css";
 import { cx } from "./utils";
+import { FormContext } from "./formContext";
+import { resolveWidth, type ControlWidth } from "./width";
 
 export interface FormFieldProps {
   /** Field label. */
@@ -21,6 +24,18 @@ export interface FormFieldProps {
   showOptional?: boolean;
   /** Disposición: `vertical` (etiqueta arriba) u `horizontal` (etiqueta a la izquierda). Por defecto: "vertical". */
   orientation?: "vertical" | "horizontal";
+  /** Aspecto de la etiqueta. */
+  labelVariant?: "default" | "caps";
+  /** Ancho de todo el campo (etiqueta, control, ayuda y error). */
+  width?: ControlWidth;
+  /** Ancho mínimo del campo. */
+  minWidth?: string;
+  /** Ancho máximo del campo.*/
+  maxWidth?: string;
+  /** Dónde queda un campo más angosto que su celda. Por defecto: `"start"`. */
+  align?: "start" | "center" | "end";
+  /** Contenido a la derecha de la etiqueta. */
+  labelEnd?: ReactNode;
   /** Explicit id for the control. Auto-generated if omitted. */
   htmlFor?: string;
   className?: string;
@@ -46,10 +61,19 @@ export function FormField({
   required = false,
   showOptional = false,
   orientation = "vertical",
+  labelVariant,
+  width,
+  minWidth,
+  maxWidth,
+  align = "start",
+  labelEnd,
   htmlFor,
   className,
   children,
 }: FormFieldProps) {
+  const { captionLabels } = useContext(FormContext);
+  const caps = (labelVariant ?? (captionLabels ? "caps" : "default")) === "caps";
+  const sized = width !== undefined || minWidth !== undefined || maxWidth !== undefined;
   const generatedId = useId();
   const controlId = htmlFor ?? generatedId;
   const helpId = `${controlId}-help`;
@@ -72,7 +96,27 @@ export function FormField({
   }
 
   return (
-    <div data-form-field="" className={cx(styles.field, orientation === "horizontal" && styles.horizontal, className)}>
+    <div
+      data-form-field=""
+      data-align={align === "start" ? undefined : align}
+      data-sized={sized || undefined}
+      className={cx(
+        styles.field,
+        orientation === "horizontal" && styles.horizontal,
+        caps && styles["ui-field-caps"],
+        labelEnd != null && styles["ui-field-has-end"],
+        className,
+      )}
+      style={
+        sized
+          ? {
+              ...(width !== undefined && { ["--ui-field-width" as string]: resolveWidth(width) }),
+              minWidth,
+              maxWidth,
+            }
+          : undefined
+      }
+    >
       {label && (
         <label className={styles.label} htmlFor={controlId}>
           {label}
@@ -85,6 +129,7 @@ export function FormField({
         </label>
       )}
       {control}
+      {labelEnd != null && <div className={styles["ui-field-end"]}>{labelEnd}</div>}
       {error ? (
         <span id={errorId} className={styles.error} role="alert">
           {error}

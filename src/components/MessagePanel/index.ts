@@ -1,5 +1,7 @@
 export { MessagePanel } from "./MessagePanel";
-export type { MessagePanelProps } from "./MessagePanel";
+export type { MessagePanelProps, MessagePanelVariant } from "./MessagePanel";
+export { FloatingPanelSlot } from "./FloatingMessagePanel";
+export type { FloatingCollapsedAs, FloatingAnchor, FloatingFocusStyle } from "./FloatingMessagePanel";
 
 export { ConversationStatus } from "./ConversationStatus";
 export type { ConversationStatusProps } from "./ConversationStatus";

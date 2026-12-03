@@ -6,6 +6,261 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.3.0-beta.3] — 2026-12-02
+### Agregado
+- **`Card` variante `gradient`** (`tone`, `gradientColor`): tarjeta con degradado cuyo color principal es una entrada (un tono del tema o cualquier color CSS). El texto blanco cumple 4.5:1 con cualquier color y en los dos temas. **`Stat variant="gradient"`** (`size`) y **`StatGroup`** (cuadrícula que responde al ancho de su contenedor).
+- **`Tabs`**: variante `line`, `count` plano en `Tab`, ranura `trailing` en `TabList`, `focusStyle` (`inset` | `outline`), `activationMode="manual"`, `sharedPanel` (un `TabPanel` sin `value`) y `loading`.
+- **`Table`**: variante `card`, densidad `spacious`, `hoverable="accent"`, `allowUnsort` (tercer estado del orden) y `loading` en bloque único para `card`.
+- **`Sidebar`**: variante `floating` (tarjeta flotante con tooltip al contraer y modo superpuesto bajo 64 rem), `typography`, `focusStyle`, `togglePosition`, `collapseLabel` y `expandLabel`.
+- **`MessagePanel variant="floating"`**: panel de alto completo que se oculta como franja o burbuja (`collapsedAs`, `anchor`, `icon`, `unreadCount`, `container`, `focusStyle`, `ariaLabel`) y **`FloatingPanelSlot`**.
+- **`Alert`**: parpadeo con `blink`, `blinkIterations` y `blinkPaused`. Sin parpadeo con movimiento reducido ni colores forzados; la duración nunca baja de 1 s.
+- **`Input` y `DateInput`**: prop `format` (validación de captura) y `sanitizeInput`.
+- Tokens nuevos: `--ui-gradient-*`, `--ui-tab(s)-*`, `--ui-table-*`, `--ui-floating-*`, `--ui-sidebar-*`, `--ui-alert-blink-*`, `--ui-focus-outline-*`, `--ui-radius-2xl` y `-3xl`, `--ui-shadow-floating`, `--ui-z-sidebar` y `--ui-z-floating`. Los valores por defecto no cambian lo que ya existía.
+- **`Form size="lg"`**: preajuste de formularios grandes. Fija 40 px entre secciones, 24 px entre filas, título de sección de 15 px, etiquetas en mayúsculas pequeñas, 8 px entre etiqueta y control, radio de 8 px y alto mínimo de 49 px, y propaga `size="lg"` a `Input`, `Select`, `Textarea`, `DateInput`, `TimePicker` y `DateTimeInput`. Un `size` propio del control gana. No cambia `Switch`, `Checkbox` ni `Radio`. Sin `size`, el formulario se ve igual que antes.
+- **`Form responsive="container"`**: las filas se apilan según el ancho del propio formulario (menos de 40 rem) y no el de la ventana. Por defecto sigue siendo `"viewport"`.
+- **`width`, `minWidth` y `maxWidth`** en `Input`, `Select`, `Textarea`, `DateInput`, `TimePicker` y `FormField`: `"full"` (por defecto), `"auto"`, `"xs"` a `"xl"` o una longitud CSS. Nunca desbordan su contenedor. Tipo exportado: `ControlWidth`.
+- **`FormField`**: `labelEnd` (control a la derecha de la etiqueta; con menos de 40 rem de ancho baja debajo del control, a 12 px), `labelVariant` (`"default"` | `"caps"`) y `align` (`"start"` | `"center"` | `"end"`).
+- **`FormRow`**: `columns` acepta una plantilla (`"2fr 1fr"`) y `align` alinea en vertical campos de distinta altura.
+- **`SortableFieldList`**: dentro de `Form size="lg"` la etiqueta de cada posición usa el estilo de etiqueta de campo, con 24 px entre posiciones y 16 px hasta el botón de agregar.
+- Tokens nuevos: `--ui-form-*` (ver `tokens.css`), `--ui-control-radius`, `--ui-control-min-height` y `--ui-control-width-xs` a `-xl` (6, 10, 16, 24 y 32 rem).
+- **`Select`** (las dos variantes): la lista de opciones se muestra en un `Popover`, fuera del campo y encima de un `Modal` o de cualquier contenedor con `overflow`, que antes la recortaban. Tiene el ancho del campo, se abre arriba si abajo no cabe y `Escape` cierra solo la lista. La lista es un `listbox` con opciones `role="option"` (en la variante por defecto siguen siendo `button`); el disparador lleva `aria-haspopup`, `aria-expanded` y `aria-controls`. Prop nueva `listLabel` para el nombre de la lista (por defecto el `placeholder` o `"Opciones"`). `Popover` acepta `role="presentation"`. La clase `dropdown` queda sin uso y se conserva por compatibilidad.
+### Cambiado
+- **`Table`**: el encabezado ordenable es un `button` dentro del `th` (antes el clic iba en el `th`) y lleva `aria-sort="none"` sin orden. La flecha doble sin orden es `ArrowUpDown` (antes `ChevronsUpDown`). El foco del botón de ordenar, del de expandir, del checkbox y de los enlaces de celda usa el contorno primario en todas las variantes.
+- **`Table`**: `onSortChange` se declara como método y recibe `SortState | null`. Un handler `(sort: SortState) => void` sigue compilando; solo recibe `null` quien activa `allowUnsort`.
+- **`Sidebar`**: el botón de contraer lleva `aria-controls`. La barra fija no cambia.
+- `--ui-shadow-gradient-card` reutiliza `--ui-shadow-floating`, con el mismo valor.
+- **`TimePicker`** llena su columna por defecto (`width="full"`), como `DateInput`; antes medía lo de su contenido. El segmento AM/PM pasa de 2.6 em a 3.4 em y las acciones del campo tienen 8 px de separación. En móvil aplica el alto táctil mínimo de 44 px, como los demás campos.
+- **`DateTimeInput`** ya no fija `size="md"` por defecto: toma el del `Form` o `md`.
+### Arreglado
+- **`Tabs`**: el primer Tab se saltaba la lista y caía en el panel, porque `scrollIntoView` movía el punto de partida de la navegación por teclado. Ahora se desplaza la lista directamente.
+- `build:lib` excluye `src/stories`; las clases nuevas de `SortableFieldList` llevan prefijo `ui-`.
+- **`Select`** ahora respeta `size`: `.sm`, `.md` y `.lg` de `Input` aplican al disparador (antes `SelectCustom` fijaba su propio relleno y letra). Un `Select size="sm"` ahora sí es más chico.
+- **`Switch`**: `size="sm"` y `size="lg"` ahora cambian la pista y la bolita (la regla del tamaño por defecto les ganaba).
+- Valores de respaldo que no coincidían con su token: título de sección (`--ui-font-size-md`) y etiqueta de `FormField` (`--ui-font-size-sm`).
+### Pendiente de validación de Diseño
+- Colores literales nuevos, iguales en los dos temas: `--ui-gradient-on` y `--ui-gradient-shade`, `--ui-floating-scrim` y las sombras `--ui-shadow-floating` y `--ui-shadow-floating-tooltip`.
+- `--ui-alert-blink-bg-mix` queda en 38 %, no en 42 %, para que el texto de `warning` y `success` cumpla AA en el pico.
+- `mobile="rail" | "drawer"` en `Sidebar` no se ofrece, y la Parte B del panel de mensajes (hilo y compositor nuevos) queda para un segundo paso.
+- Escala `--ui-control-width-*`: 6, 10, 16, 24 y 32 rem son una propuesta.
+- `labelEnd` baja debajo del control a 40 rem, no a 28 rem como pedía el brief: el test de breakpoints solo admite 40 y 64 rem.
+- El apilado por contenedor es opt-in (`responsive="container"`): un formulario junto a una barra o un panel puede quedar en 394 px y entonces se apila. Hacerlo por defecto cambiaría los formularios del portal interno dentro de modales.
+- `size="lg"` no se propaga a `Switch`: su `lg` mide 3 rem; se usa `sm`.
+- Alto de `lg`: con el interlineado de 1.4 de la librería el control medía 47 px; se fijó un alto mínimo de 49 px dentro de `Form size="lg"` (también en móvil).
+- La letra de las opciones de `Select` sigue el tamaño del campo (`sm`, `md` o `lg`, con `--ui-font-size-sm`, `-md` y `-lg`); antes heredaba la de la página.
+- En la variante por defecto de `Select` las opciones pasan de `button` a `role="option"`: quien las consulta con `getByRole('button')` debe usar `getByRole('option')`. No hay navegación con flechas en esa variante (ya no la había).
+- Los fallbacks hexadecimales (`var(--ui-color-text, #e2e8f0)`) que esta versión había agregado en `Sidebar`, `Table`, `MessagePanel` flotante y `FormField` se quitaron, como en la entrada de `Visor CSS` anterior. Los tokens `--ui-color-*` y `--ui-focus-outline-color` existen en `:root` y en los dos `data-theme`; se midieron los colores en dos temas y no cambia ninguno. Hace falta cargar `styles.css`.
+### Registro de cambios
+#### 2026:12:02 21:30 — Select: la lista ya no se recorta dentro de un Modal
+**Resumen:** La lista de `Select` y `Select variant="searchable"` pasa a un `Popover` (portal a `body`, posición fija), así que no la recorta un modal ni un ancestro con `overflow`.
+**Cambios:**
+- `Select.tsx` y `SelectSearchable.tsx` usan `Popover` con `matchAnchorWidth`; se quitan el cierre por clic fuera propio y la posición absoluta. `mergeRefs` en `Input/utils.ts` conserva `selectRef`.
+- `SelectCustom.module.css`: clases `ui-select-popover` (y `-sm`, `-lg` para el tamaño de letra de las opciones).
+- Story `Modal › WithSelect` y pruebas en `Select.test.tsx`: la lista sale del modal, elegir una opción y hacer clic fuera no cierran el modal, `Escape` cierra solo la lista.
+- Revisión: la lista pasa de `role="dialog"` con etiqueta fija a `listbox` con `listLabel`; se quitan los fallbacks hexadecimales nuevos.
+**Decisiones que requieren validación:**
+- La lista se abre arriba si abajo no cabe, y su letra sigue el tamaño del campo (`sm`, `md` o `lg`); antes heredaba la de la página.
+**Archivos modificados:**
+- `src/components/Input/{Select.tsx,SelectSearchable.tsx,SelectCustom.module.css,utils.ts,Select.test.tsx}`, `src/components/Popover/Popover.tsx`
+- `src/components/{Sidebar,Table,MessagePanel,Input}/*.module.css` (solo los fallbacks hexadecimales)
+- `src/components/Modal/Modal.stories.tsx`
+- `docs/css-classes.manifest.json`
+#### 2026:12:02 21:00 — Form size="lg", anchos ajustables y ranura de etiqueta
+**Resumen:** `Form size="lg"`, anchos ajustables, ranura al final de la etiqueta y correcciones de `Select`, `Switch`, `TimePicker` y `SortableFieldList`.
+**Cambios:**
+- Contexto `FormContext` (`Input/formContext.ts`) y utilidades de ancho (`Input/width.ts`).
+- Nuevas props y tokens descritos arriba; stories `LargeForm`, `LabelEnd`, `Widths` y `UnequalRows`; pruebas en `Form/Form.test.tsx`.
+**Archivos modificados:**
+- `src/components/Form/*`, `src/components/Input/*`, `src/components/DatePicker/{DateInput,DateTimeInput,TimePicker}.*`, `src/components/SortableList/SortableFieldList.*`
+- `src/styles/tokens.css`, `src/index.ts`, `docs/css-classes.manifest.json`
+#### 2026:12:02 20:40 — chore: bump version to 0.3.0-beta.3
+**Resumen:** Sube la versión a `0.3.0-beta.3` y pasa `[Unreleased]` a la sección de esa versión, con el resumen "Agregado", "Cambiado" y "Arreglado".
+**Cambios:**
+- `package.json`: `version` pasa de `0.3.0-beta.2` a `0.3.0-beta.3`.
+- `CHANGELOG.md`: nueva sección `[0.3.0-beta.3] — 2026-12-02` y `[Unreleased]` vacío.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `package.json`
+#### 2026:12:02 20:10 — Stories: el tema lo cambia el botón Light/Dark de Storybook
+**Resumen:** Las stories nuevas mostraban el tema oscuro y el claro a la vez en la página. Ahora muestran un solo bloque y siguen el botón Light/Dark de la barra de Storybook, como el resto de la librería.
+**Cambios:**
+- Se quitan los paneles con `data-theme` fijo de las stories de `Stat` (`GradientTones`, `GradientCustomColor`, `GradientLoading`), `Card` (`GradientColors`), `Tabs` (`ThinVersion`, `ThinVersionLoading`), `Table` (`CardVariant`, `CardEmpty`, `CardLoading`) y `Alert` (`Blink`).
+- `Alert` `BlinkFrames` conserva las dos filas lienzo y superficie, que son un fondo distinto, no un tema.
+- Verificado en Chromium con el global `theme` de la barra: las 11 stories cambian de fondo entre claro y oscuro y no tienen ningún `data-theme` anidado.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `src/components/Alert/Alert.stories.tsx`
+- `src/components/Card/Card.stories.tsx`
+- `src/components/Stat/Stat.stories.tsx`
+- `src/components/Table/Table.stories.tsx`
+- `src/components/Tabs/Tabs.stories.tsx`
+#### 2026:12:02 19:30 — MessagePanel: variante flotante (columna o burbuja)
+**Resumen:** Sexto brief del portal cliente, Parte A (la carcasa). `MessagePanel variant="floating"` es una tarjeta de alto completo junto al contenido que se oculta como franja o como burbuja. El muelle de siempre no cambia: medido en Chromium contra la versión anterior, mismos 320 px, radio 8, sombra, encabezado de 48 px, botones y atributos.
+**Cambios:**
+- Props `variant` (`dock` | `floating`), `collapsedAs` (`auto` | `column` | `bubble`), `anchor` (`top` | `bottom`), `icon`, `unreadCount`, `container`, `focusStyle` y `ariaLabel`. `MessagePanel` solo despacha: la variante flotante vive en `FloatingMessagePanel.tsx`.
+- Columna (≥ 64 rem): ranura `sticky` de 376 px, tarjeta de 352 × 876 con radio 12, encabezado de 72 px (título 16/20/600, subtítulo 12/16, botón de 44 px). Contraída es una franja de 72 px (96 con el margen) con el botón al inicio o al final según `anchor`. El ancho se anima 300 ms y el contenido sigue montado durante la salida y se desvanece en 200 ms.
+- Burbuja de 48 px fija a 16 px del borde (arriba o abajo según `anchor`); no ocupa lugar. Bajo 64 rem, cualquier `collapsedAs` da burbuja y la expansión es una hoja a 12 px de los bordes, sin velo. Escape la cierra y devuelve el foco al botón de expandir; en escritorio con la columna no cierra.
+- Indicador de sin leer (solo contraído): 20 × 20, `--ui-color-danger` sobre `--ui-color-on-danger`, "9+" desde 10. El número es `aria-hidden` y la cuenta va en la descripción del botón, así su nombre no cambia. Textos nuevos en `labels` (`collapsePanel`, `expandPanel`, `unreadOne`, `unreadMany`).
+- La hoja conserva el ajuste a `visualViewport` del teclado en pantalla (medido: con el teclado simulado queda en la zona visible).
+- `container` pinta el panel por portal; `FloatingPanelSlot` es la ranura (se oculta vacía y no ocupa lugar si el panel flota). Sin `container` no hay portal.
+- Tokens: `--ui-floating-panel-*`, `--ui-floating-bubble-*`, `--ui-floating-duration` y `--ui-z-floating`. Reutiliza `--ui-floating-inset`, `--ui-shadow-floating` y `--ui-floating-transition` del Sidebar flotante. Sin colores nuevos.
+- Stories `Flotante` (con controles, junto a la barra flotante), `FlotanteFranja`, `FlotanteBurbujas` y `FlotanteHoja`. 23 pruebas nuevas.
+**Respuestas a las preguntas abiertas:**
+- "Arriba o abajo": se implementó como el brief la define (burbuja y franja contraída). El botón de contraer del panel expandido queda en el encabezado y el panel expandido ocupa todo el alto. Si Diseño quiere otra cosa, es un cambio aparte.
+- Parte B (hilo y compositor nuevos): queda para un segundo paso. La Parte A funciona con `MessageThread` y `MessageComposer` actuales.
+- `collapsedAs="column"` bajo 64 rem fuerza la burbuja: aceptado.
+**Pendiente:**
+- El título se declara a 600 en la propia clase (el reset de encabezados de `base.css` no le gana).
+- El estado inicial lo decide quien usa el componente (`open` / `defaultOpen`); la librería no sigue el ancho de la ventana.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/MessagePanel/FloatingMessagePanel.module.css`
+- `src/components/MessagePanel/FloatingMessagePanel.test.tsx`
+- `src/components/MessagePanel/FloatingMessagePanel.tsx`
+- `src/components/MessagePanel/MessagePanel.stories.tsx`
+- `src/components/MessagePanel/MessagePanel.tsx`
+- `src/components/MessagePanel/index.ts`
+- `src/components/MessagePanel/labels.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
+#### 2026:12:02 18:20 — Alert: parpadeo (`blink`)
+**Resumen:** Séptimo brief del portal cliente. `Alert` puede parpadear como las emergencias en atención, para que el cliente borre su animación propia. Sin `blink`, `Alert` no cambia: no hay atributos, variable ni regla de animación.
+**Cambios:**
+- Props `blink`, `blinkIterations` (`number` | `"infinite"`, por defecto `"infinite"`) y `blinkPaused`. Marcas estables: `data-blink`, `data-blink-paused` y la variable `--alert-blink-iterations` en línea.
+- Animación `ui-alert-blink` de 1.4 s con solo el fotograma del 50 %. Lee `--alert-tone`, así que sirve a las cuatro variantes y a los dos temas sin colores nuevos. Medida en Chromium: fondo 0.12 → 0.38 → 0.12, borde 0.28 → 1.00 → 0.28 y halo de 2 px y 4 px, como en el brief. Sin `overflow: hidden`.
+- Sin animación con `prefers-reduced-motion` ni con `forced-colors`. Con `blinkPaused` vuelve al reposo (`animation: none`) en lugar de congelarse a medio ciclo, que podía dejar la alerta en el pico. Con un número de ciclos, al terminar queda en reposo.
+- Tokens: `--ui-alert-blink-duration`, `-easing`, `-bg-mix`, `-ring-width` y `-ring-mix`. La duración tiene un piso de 1 s en el componente (WCAG 2.3.1): pedir 0.3 s da 1 s.
+- Stories `Blink`, `BlinkPausable` y `BlinkFrames` (fotogramas fijos a 0, 25, 50 y 75 %, en oscuro y claro, sobre lienzo y superficie). 7 pruebas nuevas.
+**Decisiones que requieren validación:**
+- Pico del fondo: `--ui-alert-blink-bg-mix` queda en **38 %**, no en 42 %. Con 42 % el texto de `warning` (4.20:1) y de `success` (4.33:1) baja de 4.5:1 en oscuro sobre la superficie; con 38 % el peor texto de las cuatro variantes es 4.69:1, en los dos temas y sobre lienzo y superficie. Para `danger` el cliente casi no lo nota (0.42 → 0.38).
+- Contraste de `danger` por fotograma (texto / icono y título en rojo): oscuro lienzo 12.44 / 8.08 en reposo y 6.40 / 4.16 en el pico; oscuro superficie 10.15 / 6.59 y 5.47 / 3.55; claro lienzo 11.99 / 4.04 y 8.03 / 2.71; claro superficie 13.47 / 4.54 y 8.85 / 2.98. El icono y el título rojos son tono sobre tono y quedan bajo 4.5:1 en el pico, y en claro ya desde el reposo.
+- Píldora roja suave (`Badge`, 11 px) dentro de la alerta: baja de 4.5:1 en el pico y bajar el pico no lo arregla (incluso con 26 % queda en 3.56:1). Salida: `Badge appearance="solid"`, de fondo opaco, que da 9.96:1 en oscuro y 5.43:1 en claro en todos los fotogramas.
+- WCAG 2.2.2: el valor por defecto de `blinkIterations` sigue siendo `"infinite"` solo para igualar al cliente. El JSDoc de `blink` exige a quien lo use dar un control de pausa (`blinkPaused`) o justificar que es esencial, y decir el estado en texto. Un valor finito por defecto (por ejemplo 4 ciclos) queda a decisión de producto.
+- Colores forzados: sin parpadeo, como se propuso.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `src/components/Alert/Alert.module.css`
+- `src/components/Alert/Alert.stories.tsx`
+- `src/components/Alert/Alert.test.tsx`
+- `src/components/Alert/Alert.tsx`
+- `src/styles/tokens.css`
+#### 2026:12:02 17:10 — Sidebar: variante flotante, tipografía, foco y posición del botón de contraer
+**Resumen:** Quinto brief del portal cliente. `Sidebar` suma la variante `floating` y tres opciones independientes. Sin props nuevas, la barra fija no cambia (medida en Chromium contra la versión anterior: mismos 240 px, borde, encabezado de 56 px, filas de 36 px y botón de 40 px).
+**Cambios:**
+- `variant="floating"`: tarjeta de 256/72 px con margen de 12 px, radio 12, anillo, sombra y relleno 20/14, dentro de una columna `sticky` de 280/96 px. Filas de 44 px con celda de icono de 44 px, activa en primario al 10 %, tooltip al contraer (ratón y teclado, `aria-hidden`), logo y textos que se desvanecen. Las filas y los grupos son `li` de una lista real.
+- Bajo 64 rem la columna reserva 96 px y la tarjeta se superpone con un velo. Escape, el velo o elegir una fila la contraen y el foco vuelve al botón. La tarjeta se fija arriba y abajo y deja 12 px en los cuatro lados (corrige los 900 px del cliente). Sin `collapsed`, arranca contraída bajo 64 rem y sigue al ancho al cruzarlos.
+- `typography` (`compact` | `comfortable`), `focusStyle` (`ring` | `outline`) y `togglePosition` (`top` | `bottom`; por defecto `bottom` en `fixed` y `top` en `floating`). Valen para las dos variantes. La tipografía va en la clase de la fila, así que un `a` y un `button` miden igual.
+- `collapseLabel` y `expandLabel`. El botón de contraer tiene `aria-controls` hacia la lista.
+- Tokens: `--ui-shadow-floating` (`--ui-shadow-gradient-card` lo reutiliza), `--ui-z-sidebar`, `--ui-floating-*`, `--ui-sidebar-floating-*`, `--ui-sidebar-item-height-floating`, `--ui-shadow-floating-tooltip` y `--ui-floating-scrim`. Los que cambian por opción (`--ui-sidebar-item-font-size`, `-line-height`, `-active-font-weight`, `-hover-bg`, `-active-bg`) se sobrescriben desde `className` y no se definen en `:root`.
+- Stories `Floating` (con controles), `FloatingCollapsed` y `FloatingOverlay`. 13 pruebas nuevas.
+**Decisiones que requieren validación:**
+- Hover de la flotante: `--ui-color-surface-container-high` (en oscuro `#242b3a`, visible sobre la tarjeta). La barra fija conserva `surface-muted`.
+- Velo: negro al 50 % como el cliente, en el token `--ui-floating-scrim` (literal `rgb(0 0 0 / .5)`, igual en ambos temas). `--ui-overlay-bg` (70 %, azulado) queda para diálogos.
+- `mobile="rail" | "drawer"` no se ofrece: la flotante sigue el modelo del cliente (columna de 96 px) y la fija conserva su cajón. A 375 px la columna ocupa el 26 %.
+- `typography` y `focusStyle` valen `compact` y `ring` también en `floating`, como pide el brief; el cliente debe pasar `comfortable` y `outline`.
+- En la flotante no se usa `headerCollapsed` (el logo se desvanece). En la fija con el botón arriba y la barra contraída solo se ve el botón, centrado: no hay lugar para ambos.
+- Con la tarjeta superpuesta y expandida el foco queda atrapado dentro de ella (se reutiliza `useFocusTrap`); en escritorio no hay velo ni trampa.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Sidebar/Sidebar.module.css`
+- `src/components/Sidebar/Sidebar.stories.tsx`
+- `src/components/Sidebar/Sidebar.test.tsx`
+- `src/components/Sidebar/Sidebar.tsx`
+- `src/components/Sidebar/index.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
+#### 2026:12:02 15:30 — Estados de carga de Tabs y de Table variante card
+**Resumen:** Esqueletos de carga que ocupan el mismo espacio que el contenido real, para que la página no se mueva al cargar.
+**Cambios:**
+- `Tabs loading`: una pastilla por cada `Tab` hija (5 si no hay), con la línea de la barra debajo. Mide 50 px, igual que la barra real en `line`. No expone pestañas: un lector de pantalla oye "Cargando". La ranura `trailing` se sigue pintando.
+- `Table variant="card" loading`: un solo bloque con radio de 16 px y el alto de `loadingRows` filas (325 px con 5; con 3 filas da 217 px y la tabla real mide 216.9). Sin encabezado ni tabla. En la variante por defecto, `loading` no cambia.
+- Tokens: `--ui-table-skeleton-header-height` y `--ui-table-skeleton-row-height`.
+- Stories `ThinVersionLoading` y `CardLoading` en oscuro y claro. Pruebas en `Tabs.test.tsx` y `Table.test.tsx`.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Table/Table.module.css`
+- `src/components/Table/Table.stories.tsx`
+- `src/components/Table/Table.test.tsx`
+- `src/components/Table/Table.tsx`
+- `src/components/Tabs/Tabs.module.css`
+- `src/components/Tabs/Tabs.stories.tsx`
+- `src/components/Tabs/Tabs.test.tsx`
+- `src/components/Tabs/Tabs.tsx`
+- `src/styles/tokens.css`
+#### 2026:12:02 14:40 — Table: variante card, densidad spacious, orden accesible y foco único
+**Resumen:** Tercer brief del portal cliente. `Table` puede verse como la tabla del Historial de Viajes. Sin los props nuevos, la tabla se ve igual que antes (medido en Chromium contra la versión anterior).
+**Cambios:**
+- `variant="card"`: radio de 16 px, encabezado 12 px con relleno 14×20, celdas 14/20 con relleno 16×20, línea de fila al 60 %, sin cebra, hover `accent` y estado vacío en bloque propio (40×20 px). Medidas verificadas contra el brief.
+- `density="spacious"`: alto libre y rellenos del cliente. `card` la usa por defecto.
+- `hoverable="accent"`: fondo primario al 10 % y marca de 3 px en la primera celda, también con foco dentro de la fila. No cambia el ancho de la celda.
+- Orden: el encabezado ordenable es un `button` dentro del `th`, con `aria-sort` también en `none`. Flecha doble sin orden (`ArrowUpDown`). `allowUnsort` agrega el tercer pulsar, que llama `onSortChange(null)`. Sin `allowUnsort` el ciclo no cambia y nunca llega `null`.
+- Foco único con `--ui-focus-outline-*` en botón de orden, botón de expandir, checkbox de selección, enlaces de celda y región desplazable (contorno interior). Sin transición de color.
+- Tokens: `--ui-radius-2xl`, `--ui-table-spacious-*`, `--ui-table-sort-offset`, `--ui-table-row-accent-width`, `--ui-table-empty-padding-y`. Los que cambian por variante (`--ui-table-radius`, `-header-font-size`, `-cell-font-size`, `-divider-color`, `-row-hover-bg`, entre otros) se sobrescriben desde `className` y no se definen en `:root`.
+- Stories `CardVariant` y `CardEmpty` en oscuro y claro. Pruebas en `Table.test.tsx`.
+**Decisiones que requieren validación:**
+- Sin colores ni fuentes nuevos.
+- `onSortChange` pasa a declararse como método con `SortState | null`, para que un handler `(sort: SortState) => void` siga compilando. Quien active `allowUnsort` debe manejar `null`.
+- `th` ordenable ya no es clicable: solo el botón. Cambia el DOM de toda tabla ordenable, también en la variante por defecto.
+- La flecha doble sin orden es `ArrowUpDown` (antes `ChevronsUpDown`) en todas las variantes.
+- El foco de los elementos de la tabla usa el contorno primario en todas las variantes, no solo en `card`.
+- Los rellenos de 14 y 20 px van en tokens `--ui-table-spacious-*`: `--ui-table-cell-x` conserva su valor actual porque lo usan las densidades de hoy.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Table/Table.module.css`
+- `src/components/Table/Table.stories.tsx`
+- `src/components/Table/Table.test.tsx`
+- `src/components/Table/Table.tsx`
+- `src/components/Table/index.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
+#### 2026:12:02 13:50 — Tabs: variante line, conteo, ranura trailing, foco, activación manual y panel compartido
+**Resumen:** Segundo brief del portal cliente. `Tabs` puede verse como las pestañas del Historial de Viajes y sus medidas, tipografía, grosores y foco se ajustan con tokens. Todo es aditivo: sin los props ni los tokens nuevos, `Tabs` se ve y se comporta como antes.
+**Cambios:**
+- `Tabs`: props `variant` (`default` | `line`), `focusStyle` (`inset` | `outline`), `activationMode` (`automatic` | `manual`) y `sharedPanel`. Tipos `TabsVariant`, `TabsFocusStyle` y `TabsActivationMode`.
+- `Tab`: prop `count`, un número plano de 16 px, tabular, en el color de la pestaña (inactiva: apagado al 70 %). El nombre accesible queda "Todos 15", confirmado con el árbol de accesibilidad de Chromium. La insignia en píldora (`badge`) no cambia.
+- `TabList`: prop `trailing`, una ranura a la derecha dentro de la misma barra con línea inferior. Ancho base de 14 rem y centrada en vertical. Si no cabe, baja por encima de las pestañas (`flex-wrap: wrap-reverse`, 16 px en horizontal y 4 px en vertical). La lista sigue desplazándose en horizontal.
+- `TabPanel` sin `value` es el panel único de `sharedPanel`: siempre montado, con `id` estable y `aria-labelledby` de la pestaña activa. Todas las pestañas lo referencian en `aria-controls`.
+- Variante `line`: separación de 32 px, relleno 12 px × 0, peso 500, activa en primario, hover sin fondo, sin radio y línea activa de 2 px montada sobre la línea de la barra. Medida en Chromium: pestaña de 50 px, igual que el cliente.
+- Foco `outline`: contorno de 2 px primario con desplazamiento de 2 px, con los tokens compartidos `--ui-focus-outline-*` (también para `Table`). La lista reserva espacio libre alrededor de las pestañas para que el contorno no se recorte al desplazarse, sin cambiar la altura de la barra.
+- Tokens: `--ui-tabs-line-width`, `--ui-tab-indicator-width`, `--ui-tab-font-size`, `--ui-tab-count-font-size`, `--ui-tab-count-line-height`, `--ui-tab-count-gap`, `--ui-tab-count-muted-mix`, `--ui-tabs-trailing-width`, `--ui-tabs-bar-gap-x/-y`, `--ui-focus-outline-width/-offset/-color`, `--ui-border-width-medium` y `--ui-font-weight-semibold`. Los que cambian por variante (`--ui-tabs-gap`, `--ui-tabs-padding-inline`, `--ui-tab-padding-x/-y`, `--ui-tab-font-weight`, `--ui-tab-active-color`, `--ui-tab-hover-background`, `--ui-tab-line-height`, `--ui-tab-indicator-color`) no se definen en `:root`: `Tabs` los lee con el valor de su variante como respaldo, así un override desde el `className` siempre gana. La tipografía va en la clase de la pestaña y le gana al reset de `button`.
+- Corrige un defecto de teclado: al montar la pestaña activa, `scrollIntoView` hacía que Chromium tomara ese punto como inicio de la navegación, y el primer Tab se saltaba la lista y caía en el panel. Ahora se desplaza la lista directamente y la pestaña activa sigue visible.
+- Story en tema oscuro y claro: `ThinVersion` (variante `line` con conteo y panel compartido). Pruebas de activación, panel compartido, conteo y ranura en `Tabs.test.tsx`.
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Tabs/Tabs.module.css`
+- `src/components/Tabs/Tabs.stories.tsx`
+- `src/components/Tabs/Tabs.test.tsx`
+- `src/components/Tabs/Tabs.tsx`
+- `src/components/Tabs/index.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
+#### 2026:12:02 10:40 — Agrega Card variante gradient, Stat gradient y StatGroup
+**Resumen:** Primer brief del portal cliente: variante `gradient` de `Card` con color principal configurable, `Stat variant="gradient"` y `StatGroup`.
+**Cambios:**
+- `Card`: variante `gradient`, props `tone` (incluye `warning`) y `gradientColor`, tipo `CardTone`. Contraste AA garantizado con cualquier color de entrada.
+- `Stat`: props `variant`, `tone`, `gradientColor` y `size`; nuevo componente `StatGroup` y tipos `StatGroupProps`, `StatVariant`, `StatSize`.
+- Tokens nuevos en `src/styles/tokens.css`.
+- Stories de `Card` y `Stat` en tema oscuro y claro, con colores propios, carga, foco y anchos de contenedor. Pruebas de estructura y props en `Stat.test.tsx`.
+- Manifiesto de clases regenerado (clases nuevas con prefijo `ui-`; también registra las `ui-sortable-*` ya existentes).
+**Archivos modificados:**
+- `CHANGELOG.md`
+- `docs/css-classes.manifest.json`
+- `src/components/Card/Card.module.css`
+- `src/components/Card/Card.stories.tsx`
+- `src/components/Card/Card.tsx`
+- `src/components/Card/index.ts`
+- `src/components/Stat/Stat.module.css`
+- `src/components/Stat/Stat.stories.tsx`
+- `src/components/Stat/Stat.test.tsx`
+- `src/components/Stat/Stat.tsx`
+- `src/components/Stat/index.ts`
+- `src/index.ts`
+- `src/styles/tokens.css`
 #### 2026:11:23 15:55 — Corrige build:lib excluyendo src/stories (8674feb)
 **Resumen:** Corrige el build de publicación (`pnpm build:lib`), que fallaba porque compilaba los archivos de `src/stories/` como parte de la librería.
 **Cambios:**
@@ -851,7 +1106,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Regla de lint**: `eslint.config.js` prohibe `<svg>` en `src/` y `.storybook/` (`no-restricted-syntax`). Los iconos se importan de `lucide-react`.
 
-- **MensajerÃ­a (MessagePanel)**: ConversationStatus (estado, responsable, atendida y ventana de escritura), MessageThread (orden por secuencia, divisores de dÃ­a y de mensajes nuevos, envÃ­os pendientes), MessageAttachment (estados eady, uploading y error), useMessageDock y dockReducer (paneles abiertos, minimizados y overflow), groupMessages (agrupaciÃ³n de burbujas), MessageDockBar con lastMessageAt y adge. El panel acepta 	oolbar, 
+- **MensajerÃ­a (MessagePanel)**: ConversationStatus (estado, responsable, atendida y ventana de escritura), MessageThread (orden por secuencia, divisores de dÃ­a y de mensajes nuevos, envÃ­os pendientes), MessageAttachment (estados 
+eady, uploading y error), useMessageDock y dockReducer (paneles abiertos, minimizados y overflow), groupMessages (agrupaciÃ³n de burbujas), MessageDockBar con lastMessageAt y adge. El panel acepta 	oolbar, 
 otice, open, defaultOpen, onOpenChange, keepMounted y labels. El compositor acepta sending, onAttach, maxLength (contador desde el 80 %), composerRef y utoFocus, y no envÃ­a durante la composiciÃ³n de IME. La librerÃ­a agrega una regla de lint para no escribir <svg> a mano.
 
 - **Timeline**: lÃ­nea del tiempo de estados con `orientation` vertical u horizontal, `align="alternate"` (con contenedor de 40 rem o mÃ¡s), `stackBelow` (una horizontal se muestra vertical en contenedores angostos, medido con `ResizeObserver`), `maxVisible` con control de expandir, `reverse`, `onItemClick`, `loading` y `emptyState`. Estados `completed`, `current`, `upcoming`, `error` y `warning` con iconos de Lucide; textos en espaÃ±ol sobrescribibles con `labels`.

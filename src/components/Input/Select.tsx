@@ -1,11 +1,14 @@
 import { ChevronDown } from "lucide-react";
 import type { Ref } from "react";
-import { useRef, useState, useEffect } from "react";
+import { useCallback, useId, useMemo, useRef, useState } from "react";
 import styles from "./Input.module.css";
 import selectStyles from "./SelectCustom.module.css";
-import { cx, type InputSize } from "./utils";
+import { cx, mergeRefs, type InputSize } from "./utils";
+import { Popover } from "../Popover/Popover";
 import type { InputState } from "./Input";
 import { SelectSearchable } from "./SelectSearchable";
+import { useControlSize } from "./formContext";
+import { widthStyle, type ControlWidth } from "./width";
 
 export interface SelectOption {
   label: string;
@@ -16,6 +19,13 @@ export interface SelectOption {
 export interface SelectProps {
   /** Size of the select. */
   size?: InputSize;
+  /** Ancho del campo. */
+  width?: ControlWidth;
+  listLabel?: string;
+  /** Ancho mínimo del campo. */
+  minWidth?: string;
+  /** Ancho máximo del campo. */
+  maxWidth?: string;
   /** Marks the field as invalid (also sets aria-invalid). Equivale a `state="error"`. */
   invalid?: boolean;
   /** Estado de validación: error (rojo), warning (naranja), success (verde). */
@@ -61,7 +71,11 @@ export function Select(props: SelectProps) {
 }
 
 function SelectDefault({
-  size = "md",
+  size: sizeProp,
+  width,
+  minWidth,
+  maxWidth,
+  listLabel,
   invalid = false,
   state,
   readOnly = false,
@@ -76,37 +90,22 @@ function SelectDefault({
   className,
   selectRef,
 }: SelectProps) {
+  const size = useControlSize(sizeProp);
   const effectiveState = invalid ? "error" : state;
   const interactive = !disabled && !readOnly;
   const [isOpen, setIsOpen] = useState(false);
   const [internalValue, setInternalValue] = useState<string | number | undefined>(
     defaultValue ?? (placeholder ? "" : undefined),
   );
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const setRoot = useMemo(() => mergeRefs(rootRef, selectRef), [selectRef]);
+  const close = useCallback(() => setIsOpen(false), []);
 
   const isControlled = controlledValue !== undefined;
   const selectedValue = isControlled ? controlledValue : internalValue;
   const selectedOption = options.find((opt) => opt.value === selectedValue);
   const displayLabel = selectedOption?.label || placeholder || "Select...";
-
-  // Handle clicks outside the dropdown
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      return () => {
-        document.removeEventListener("mousedown", handleClickOutside);
-      };
-    }
-  }, [isOpen]);
 
   const handleSelect = (optionValue: string | number) => {
     if (!isControlled) {
@@ -118,9 +117,10 @@ function SelectDefault({
 
   return (
     <div
-      ref={selectRef || dropdownRef}
+      ref={setRoot}
       className={selectStyles.selectCustom}
       data-size={size}
+      style={widthStyle(width, minWidth, maxWidth)}
     >
       <button
         id={id}
@@ -139,6 +139,9 @@ function SelectDefault({
         disabled={disabled}
         aria-invalid={effectiveState === "error" || undefined}
         aria-describedby={describedBy}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? listId : undefined}
         type="button"
       >
         <span className={selectStyles.displayValue}>{displayLabel}</span>
@@ -150,13 +153,26 @@ function SelectDefault({
         </span>
       </button>
 
-      {isOpen && !disabled && (
-        <div className={selectStyles.dropdown}>
-          <div className={selectStyles.listContainer}>
+      <Popover
+        anchorRef={rootRef}
+        open={isOpen && !disabled}
+        onClose={close}
+        matchAnchorWidth
+        role="presentation"
+        className={cx(selectStyles["ui-select-popover"], selectStyles[`ui-select-popover-${size}`])}
+      >
+          <div
+            id={listId}
+            role="listbox"
+            aria-label={listLabel ?? placeholder ?? "Opciones"}
+            className={selectStyles.listContainer}
+          >
             {placeholder && (
               <div className={selectStyles.option}>
                 <button
                   type="button"
+                  role="option"
+                  aria-selected={false}
                   className={selectStyles.optionButton}
                   disabled
                   onClick={() => {}}
@@ -176,6 +192,8 @@ function SelectDefault({
               >
                 <button
                   type="button"
+                  role="option"
+                  aria-selected={selectedValue === option.value}
                   className={selectStyles.optionButton}
                   disabled={option.disabled}
                   onClick={() => !option.disabled && handleSelect(option.value)}
@@ -185,8 +203,7 @@ function SelectDefault({
               </div>
             ))}
           </div>
-        </div>
-      )}
+      </Popover>
     </div>
   );
 }

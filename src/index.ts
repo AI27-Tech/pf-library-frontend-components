@@ -27,6 +27,7 @@ export type {
   SwitchProps,
   FormFieldProps,
   InputSize,
+  ControlWidth,
   InputFormat,
 } from "./components/Input";
 
@@ -68,6 +69,7 @@ export type {
   CardHeaderProps,
   CardVariant,
   CardPadding,
+  CardTone,
 } from "./components/Card";
 
 // ImageCard
@@ -98,6 +100,7 @@ export type {
 // MessagePanel (LinkedIn-style messaging dock)
 export {
   MessagePanel,
+  FloatingPanelSlot,
   MessageDock,
   MessageDockBar,
   MessageList,
@@ -112,6 +115,10 @@ export {
 } from "./components/MessagePanel";
 export type {
   MessagePanelProps,
+  MessagePanelVariant,
+  FloatingCollapsedAs,
+  FloatingAnchor,
+  FloatingFocusStyle,
   MessageDockProps,
   MessageDockBarProps,
   DockConversation,
@@ -151,6 +158,8 @@ export { Table } from "./components/Table";
 export type {
   TableProps,
   TableLabels,
+  TableVariant,
+  TableDensity,
   Column,
   SortState,
   SortDirection,
@@ -184,6 +193,10 @@ export type {
   SidebarGroupProps,
   SidebarItemProps,
   SidebarTriggerProps,
+  SidebarVariant,
+  SidebarTypography,
+  SidebarFocusStyle,
+  SidebarTogglePosition,
 } from "./components/Sidebar";
 
 // Breadcrumb
@@ -207,8 +220,15 @@ export { DescriptionList } from "./components/DescriptionList";
 export type { DescriptionListProps, DescriptionListItem } from "./components/DescriptionList";
 
 // Stat
-export { Stat } from "./components/Stat";
-export type { StatProps, StatTrend, TrendDirection } from "./components/Stat";
+export { Stat, StatGroup } from "./components/Stat";
+export type {
+  StatProps,
+  StatGroupProps,
+  StatTrend,
+  StatVariant,
+  StatSize,
+  TrendDirection,
+} from "./components/Stat";
 
 // EmptyState
 export { EmptyState } from "./components/EmptyState";
@@ -224,7 +244,15 @@ export type { DividerProps } from "./components/Divider";
 
 // Tabs
 export { Tabs, TabList, Tab, TabPanel } from "./components/Tabs";
-export type { TabsProps, TabListProps, TabProps, TabPanelProps } from "./components/Tabs";
+export type {
+  TabsProps,
+  TabListProps,
+  TabProps,
+  TabPanelProps,
+  TabsVariant,
+  TabsFocusStyle,
+  TabsActivationMode,
+} from "./components/Tabs";
 
 // Skeleton
 export { Skeleton, SkeletonText, SkeletonCard, SkeletonTable } from "./components/Skeleton";
