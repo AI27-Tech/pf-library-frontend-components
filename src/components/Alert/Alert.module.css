@@ -156,3 +156,7 @@
     animation: none;
   }
 }
+
+.loading {
+  --alert-tone: var(--ui-color-text-muted);
+}

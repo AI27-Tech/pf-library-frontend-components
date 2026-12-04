@@ -3,7 +3,8 @@ import { useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } 
 import styles from "./Input.module.css";
 import { INPUT_MODE_BY_FORMAT, sanitizeInput, type InputFormat } from "./inputFormat";
 import { cx, type InputSize } from "./utils";
-import { useControlSize } from "./formContext";
+import { useControlSize, useFormLoading } from "./formContext";
+import { LoadingFill } from "./LoadingFill";
 import { widthStyle, type ControlWidth } from "./width";
 
 export type InputState = "error" | "warning" | "success" | undefined;
@@ -74,6 +75,7 @@ export function Input({
   ...props
 }: InputProps) {
   const size = useControlSize(sizeProp);
+  const loading = useFormLoading();
   const innerRef = useRef<HTMLInputElement | null>(null);
   const [revealed, setRevealed] = useState(false);
   // Valor sin control, para decidir si mostrar el botón de borrar.
@@ -109,6 +111,22 @@ export function Input({
     onClear?.();
   }
 
+  if (loading) {
+    return (
+      <div
+        className={cx(styles.field, styles[size], styles.loading, className)}
+        data-size={size}
+        data-loading=""
+        style={widthStyle(width, minWidth, maxWidth)}
+        aria-hidden="true"
+      >
+        {startAdornment && <span className={styles.adornment}>{startAdornment}</span>}
+        <input className={styles.control} tabIndex={-1} disabled />
+        {endAdornment && <span className={styles.adornment}>{endAdornment}</span>}
+        <LoadingFill />
+      </div>
+    );
+  }
   return (
     <div
       className={cx(

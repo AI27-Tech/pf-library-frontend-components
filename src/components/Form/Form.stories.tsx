@@ -321,59 +321,106 @@ const tabletStory: Story = {
 };
 export const Tablet: Story = responsiveStory("tablet", tabletStory);
 
+function LargeFormContent() {
+  const [items, setItems] = useState([{ id: "i1", label: "Elemento 1" }]);
+  const [activo, setActivo] = useState(true);
+  return (
+    <Form size="lg" responsive="container" aria-label="Formulario grande">
+      <FormSection title="Texto">
+        <FormField label="Con icono" required>
+          <Input startAdornment={<MapPin />} placeholder="Escribe aquí" />
+        </FormField>
+        <FormField label="Área de texto">
+          <Textarea placeholder="Escribe aquí" />
+        </FormField>
+        <SortableFieldList
+          items={items}
+          onReorder={setItems}
+          onRemove={(item) => setItems((prev) => prev.filter((i) => i.id !== item.id))}
+          onAdd={() => setItems((prev) => [...prev, { id: `i${prev.length + 1}`, label: `Elemento ${prev.length + 1}` }])}
+          addLabel="Agregar otro"
+          slotLabel={(index) => `Elemento ${index + 1}`}
+          renderField={() => <Input placeholder="Valor" />}
+        />
+      </FormSection>
+      <FormSection title="Selección">
+        <FormRow>
+          <FormField label="Lista">
+            <Select options={[{ label: "Uno", value: "1" }]} defaultValue="1" />
+          </FormField>
+          <FormField label="Lista con valor pendiente" required>
+            <Select placeholder="Selecciona" options={[{ label: "Uno", value: "1" }]} />
+          </FormField>
+        </FormRow>
+        <Switch size="sm" label="Interruptor" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
+        <Checkbox label="Casilla" />
+      </FormSection>
+      <FormSection title="Fecha y hora">
+        <FormRow>
+          <FormField label="Fecha" required>
+            <DateInput />
+          </FormField>
+          <FormField label="Hora" required>
+            <TimePicker format="12h" />
+          </FormField>
+        </FormRow>
+      </FormSection>
+      <FormActions>
+        <Button type="submit">Guardar</Button>
+      </FormActions>
+    </Form>
+  );
+}
+
 export const LargeForm: Story = {
   args: { children: null },
-  render: () => {
-    const [items, setItems] = useState([{ id: "i1", label: "Elemento 1" }]);
-    const [activo, setActivo] = useState(true);
-    return (
-      <div style={{ width: 734, maxWidth: "calc(100vw - 2rem)" }}>
-        <Form size="lg" responsive="container" aria-label="Formulario grande">
-          <FormSection title="Texto">
-            <FormField label="Con icono" required>
-              <Input startAdornment={<MapPin />} placeholder="Escribe aquí" />
-            </FormField>
-            <FormField label="Área de texto">
-              <Textarea placeholder="Escribe aquí" />
-            </FormField>
-            <SortableFieldList
-              items={items}
-              onReorder={setItems}
-              onRemove={(item) => setItems((prev) => prev.filter((i) => i.id !== item.id))}
-              onAdd={() => setItems((prev) => [...prev, { id: `i${prev.length + 1}`, label: `Elemento ${prev.length + 1}` }])}
-              addLabel="Agregar otro"
-              slotLabel={(index) => `Elemento ${index + 1}`}
-              renderField={() => <Input placeholder="Valor" />}
-            />
-          </FormSection>
-          <FormSection title="Selección">
-            <FormRow>
-              <FormField label="Lista">
-                <Select options={[{ label: "Uno", value: "1" }]} defaultValue="1" />
-              </FormField>
-              <FormField label="Lista con valor pendiente" required>
-                <Select placeholder="Selecciona" options={[{ label: "Uno", value: "1" }]} />
-              </FormField>
-            </FormRow>
-            <Switch size="sm" label="Interruptor" checked={activo} onChange={(e) => setActivo(e.target.checked)} />
-            <Checkbox label="Casilla" />
-          </FormSection>
-          <FormSection title="Fecha y hora">
-            <FormRow>
-              <FormField label="Fecha" required>
-                <DateInput />
-              </FormField>
-              <FormField label="Hora" required>
-                <TimePicker format="12h" />
-              </FormField>
-            </FormRow>
-          </FormSection>
-        </Form>
-      </div>
-    );
-  },
+  render: () => (
+    <div style={{ width: 734, maxWidth: "calc(100vw - 2rem)" }}>
+      <LargeFormContent />
+    </div>
+  ),
 };
 
+export const Carga: Story = {
+  args: { children: null },
+  render: () => (
+    <div style={{ width: 734, maxWidth: "calc(100vw - 2rem)" }}>
+      <Form size="lg" responsive="container" loading aria-label="Formulario en carga">
+        <FormSection title="Texto">
+          <FormField label="Con icono" required>
+            <Input startAdornment={<MapPin />} placeholder="Escribe aquí" />
+          </FormField>
+          <FormField label="Área de texto">
+            <Textarea placeholder="Escribe aquí" />
+          </FormField>
+        </FormSection>
+        <FormSection title="Selección">
+          <FormRow>
+            <FormField label="Lista">
+              <Select options={[{ label: "Uno", value: "1" }]} defaultValue="1" />
+            </FormField>
+            <FormField label="Lista con valor pendiente" required>
+              <Select placeholder="Selecciona" options={[{ label: "Uno", value: "1" }]} />
+            </FormField>
+          </FormRow>
+        </FormSection>
+        <FormSection title="Fecha y hora">
+          <FormRow>
+            <FormField label="Fecha" required>
+              <DateInput />
+            </FormField>
+            <FormField label="Hora" required>
+              <TimePicker format="12h" />
+            </FormField>
+          </FormRow>
+        </FormSection>
+        <FormActions>
+          <Button type="submit">Guardar</Button>
+        </FormActions>
+      </Form>
+    </div>
+  ),
+};
 export const LabelEnd: Story = {
   args: { children: null },
   render: () => (

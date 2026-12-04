@@ -16,6 +16,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const Carga: Story = {
+  args: { variant: "danger", loading: true, loadingLines: 1 },
+};
+
 /** Información: `role="status"`. */
 export const Info: Story = {
   args: { variant: "info", title: "Cambios pendientes", children: "El viaje se actualizará en el siguiente ciclo." },

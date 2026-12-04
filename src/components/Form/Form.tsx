@@ -10,11 +10,14 @@ import {
 import { ChevronDown } from "lucide-react";
 import styles from "./Form.module.css";
 import { cx, type InputSize } from "../Input/utils";
-import { FormContext } from "../Input/formContext";
+import { FormContext, useFormLoading } from "../Input/formContext";
+import { loadingText, type LoadingLabels } from "../Skeleton/loadingLabels";
 
 export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
   size?: InputSize;
   responsive?: "viewport" | "container";
+  loading?: boolean;
+  labels?: Partial<LoadingLabels>;
   children: ReactNode;
 }
 
@@ -22,16 +25,32 @@ export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
  * Envolvedor de diseño para formularios. Agnóstico respecto a la gestión del estado — funciona con
  * inputs controlados, React Hook Form, o formularios sin control simples.
  */
-export function Form({ size, responsive = "viewport", className, children, ...props }: FormProps) {
-  const context = useMemo(() => ({ size, captionLabels: size === "lg" }), [size]);
+export function Form({
+  size,
+  responsive = "viewport",
+  loading = false,
+  labels,
+  className,
+  onSubmit,
+  children,
+  ...props
+}: FormProps) {
+  const context = useMemo(() => ({ size, captionLabels: size === "lg", loading }), [size, loading]);
   return (
     <FormContext.Provider value={context}>
       <form
         className={cx(styles.form, className)}
         data-size={size === "lg" ? size : undefined}
         data-responsive={responsive === "container" ? responsive : undefined}
+        aria-busy={loading || undefined}
+        onSubmit={loading ? (event) => event.preventDefault() : onSubmit}
         {...props}
       >
+        {loading && (
+          <span role="status" className="ui-sr-only">
+            {loadingText(labels)}
+          </span>
+        )}
         {children}
       </form>
     </FormContext.Provider>
@@ -68,6 +87,7 @@ export function FormSection({
   ...props
 }: FormSectionProps) {
   const contentId = `${useId()}-contenido`;
+  const loading = useFormLoading();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
 
@@ -87,6 +107,7 @@ export function FormSection({
               className={styles.trigger}
               aria-expanded={isOpen}
               aria-controls={contentId}
+              disabled={loading}
               onClick={toggle}
             >
               {title}
@@ -156,16 +177,23 @@ export function FormActions({
   children,
   ...props
 }: FormActionsProps) {
+  const loading = useFormLoading();
+  const classes = cx(
+    styles.actions,
+    loading && styles["ui-form-actions-loading"],
+    styles[`align-${align}`],
+    sticky && styles.sticky,
+    className,
+  );
+  if (loading) {
+    return (
+      <fieldset disabled className={classes} {...(props as HTMLAttributes<HTMLFieldSetElement>)}>
+        {children}
+      </fieldset>
+    );
+  }
   return (
-    <div
-      className={cx(
-        styles.actions,
-        styles[`align-${align}`],
-        sticky && styles.sticky,
-        className,
-      )}
-      {...props}
-    >
+    <div className={classes} {...props}>
       {children}
     </div>
   );

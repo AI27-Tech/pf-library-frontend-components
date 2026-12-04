@@ -213,3 +213,7 @@ div.ui-select-popover-lg {
     font-size: 1rem;
   }
 }
+
+.selectCustom[data-loading] > :not([data-fill]) {
+  visibility: hidden;
+}

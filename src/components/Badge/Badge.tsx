@@ -2,6 +2,8 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import styles from "./Badge.module.css";
 import { Tooltip } from "../Tooltip";
+import { Skeleton } from "../Skeleton";
+import { loadingText, type LoadingLabels } from "../Skeleton/loadingLabels";
 
 export type BadgeVariant =
   | "secure"
@@ -73,6 +75,12 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
    * - `false`: sin tooltip.
    */
   tooltip?: "custom" | "native" | false;
+  /** Muestra el badge en carga. */
+  loading?: boolean;
+  /** Ancho del badge en carga. */
+  loadingWidth?: string;
+  /** Texto para lectores de pantalla mientras carga. */
+  labels?: Partial<LoadingLabels>;
   children?: ReactNode;
 }
 
@@ -93,6 +101,9 @@ export function Badge({
   expandOnHover = false,
   fixedWidth = false,
   tooltip = "custom",
+  loading = false,
+  loadingWidth = "7rem",
+  labels,
   className,
   children,
   style,
@@ -185,6 +196,30 @@ export function Badge({
         ? fullText
         : undefined;
 
+  if (loading) {
+    return (
+      <span
+        role="status"
+        aria-busy="true"
+        className={cx(styles.badge, size === "md" && styles.sizeMd, styles.loading, className)}
+        style={{ width: loadingWidth, ...style }}
+        {...props}
+      >
+        <span className="ui-sr-only">{loadingText(labels)}</span>
+        <Skeleton
+          variant="rect"
+          data-fill=""
+          style={{
+            position: "absolute",
+            inset: "-1px",
+            width: "auto",
+            height: "auto",
+            borderRadius: pill ? "var(--ui-radius-full, 9999px)" : "var(--ui-radius, 0.25rem)",
+          }}
+        />
+      </span>
+    );
+  }
   return (
     <span
       className={cx(

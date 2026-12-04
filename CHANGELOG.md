@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`SortableFieldList`**: dentro de `Form size="lg"` la etiqueta de cada posición usa el estilo de etiqueta de campo, con 24 px entre posiciones y 16 px hasta el botón de agregar.
 - Tokens nuevos: `--ui-form-*` (ver `tokens.css`), `--ui-control-radius`, `--ui-control-min-height` y `--ui-control-width-xs` a `-xl` (6, 10, 16, 24 y 32 rem).
 - **`Select`** (las dos variantes): la lista de opciones se muestra en un `Popover`, fuera del campo y encima de un `Modal` o de cualquier contenedor con `overflow`, que antes la recortaban. Tiene el ancho del campo, se abre arriba si abajo no cabe y `Escape` cierra solo la lista. La lista es un `listbox` con opciones `role="option"` (en la variante por defecto siguen siendo `button`); el disparador lleva `aria-haspopup`, `aria-expanded` y `aria-controls`. Prop nueva `listLabel` para el nombre de la lista (por defecto el `placeholder` o `"Opciones"`). `Popover` acepta `role="presentation"`. La clase `dropdown` queda sin uso y se conserva por compatibilidad.
+- **Estados `loading` del portal cliente** (brief 8). Cada uno mide lo mismo que cargado (±1 px, medido en Chromium en las tres anchuras durante el desarrollo, sin prueba automática por ahora) y avisa con `aria-busy="true"` y un solo `role="status"` con el texto "Cargando" (prop `labels`, tipo `LoadingLabels`). `Timeline` ya tenía `loading` y no cambia; `Switch`, `Checkbox` y el arrastre de `SortableFieldList` quedan sin estado de carga:
+  - **`Form loading`**: baja por el contexto a los controles. Las secciones, las etiquetas y el texto de `Radio` se pintan; `Input`, `Select` (las dos variantes), `Textarea`, `DateInput`, `TimePicker` y `DateTimeInput` son una barra del alto del control y con su radio. `FormField` no muestra ayuda ni error y `FormActions` deshabilita sus botones. No se envía. `Switch`, `Checkbox` y `SortableFieldList` se pintan como siempre: un formulario en carga no debe llevarlos.
+  - **`DescriptionList loading`** y `loadingItems`: pinta los nombres de `items` y una barra por valor; respeta `columns` y `orientation`.
+  - **`Alert loading`** y `loadingLines`: contorno neutro sin tono, icono ni botón de cerrar; `role="status"`, no `alert`.
+  - **`Badge loading`** y `loadingWidth` (7rem por defecto): barra del alto y la forma del badge.
 ### Cambiado
 - **`Table`**: el encabezado ordenable es un `button` dentro del `th` (antes el clic iba en el `th`) y lleva `aria-sort="none"` sin orden. La flecha doble sin orden es `ArrowUpDown` (antes `ChevronsUpDown`). El foco del botón de ordenar, del de expandir, del checkbox y de los enlaces de celda usa el contorno primario en todas las variantes.
 - **`Table`**: `onSortChange` se declara como método y recibe `SortState | null`. Un handler `(sort: SortState) => void` sigue compilando; solo recibe `null` quien activa `allowUnsort`.
@@ -50,7 +55,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - La letra de las opciones de `Select` sigue el tamaño del campo (`sm`, `md` o `lg`, con `--ui-font-size-sm`, `-md` y `-lg`); antes heredaba la de la página.
 - En la variante por defecto de `Select` las opciones pasan de `button` a `role="option"`: quien las consulta con `getByRole('button')` debe usar `getByRole('option')`. No hay navegación con flechas en esa variante (ya no la había).
 - Los fallbacks hexadecimales (`var(--ui-color-text, #e2e8f0)`) que esta versión había agregado en `Sidebar`, `Table`, `MessagePanel` flotante y `FormField` se quitaron, como en la entrada de `Visor CSS` anterior. Los tokens `--ui-color-*` y `--ui-focus-outline-color` existen en `:root` y en los dos `data-theme`; se midieron los colores en dos temas y no cambia ninguno. Hace falta cargar `styles.css`.
+- Estados `loading`: en carga, `Form` deja el control real en el DOM con `visibility: hidden` para medir lo mismo. La barra usa el esqueleto de siempre (`Skeleton`, tokens de superficie) y el radio `--ui-control-radius`; `Alert loading` usa `--ui-color-text-muted` como tono neutro.
 ### Registro de cambios
+#### 2026:12:04 12:05 — Estados de carga: Form, DescriptionList, Alert y Badge
+**Resumen:** Octavo brief del portal cliente. `Form`, `DescriptionList`, `Alert` y `Badge` aceptan `loading` y miden lo mismo que cargados, para que el cliente borre sus pantallas de carga hechas a mano (`NuevaSolicitudSkeleton`, `ViajeDetailPendiente`). Sin `loading` nada cambia.
+**Cambios:**
+- `Form` propaga `loading` por `FormContext` (`useFormLoading`). `Input`, `Textarea`, `Select`, `SelectSearchable`, `TimePicker` y `Radio` pintan su versión de carga con el mismo marcado y las mismas clases que cargados; `LoadingFill` (`Input/LoadingFill.tsx`) es la barra que los cubre.
+- `FormField` omite ayuda y error; `FormSection` deshabilita el título plegable; `FormActions` pasa a un `fieldset disabled`.
+- `DescriptionList`, `Alert` y `Badge` suman `loading` y sus props de carga. `Skeleton/loadingLabels.ts` define `LoadingLabels` y el texto por defecto.
+- Story `Carga` (el componente en `loading`) en `Form`, `DescriptionList`, `Alert` y `Badge`.
+**Decisiones que requieren validación:**
+- El alto de 49 px del control `lg` sale del `CHANGELOG` de esta versión (alto mínimo de `Form size="lg"`); en las pruebas se mide el control real cargado y el de carga, no se compara con un número fijo.
+- Valores medidos en el cliente (secciones de 201, 158 y 116 px; recorrido de 122 px; ítems de 36 px; `Alert` de 68 px; badge de 21 px): no se reprodujeron píxel a píxel, porque dependen de los hijos que pase el cliente. Con los mismos hijos, carga y cargado miden lo mismo (verificado a mano en Chromium).
+**Archivos modificados:**
+- `src/components/{Form,Input,DatePicker,Skeleton,DescriptionList,Alert,Badge}/*`, `src/index.ts`, `docs/css-classes.manifest.json`
 #### 2026:12:02 21:30 — Select: la lista ya no se recorta dentro de un Modal
 **Resumen:** La lista de `Select` y `Select variant="searchable"` pasa a un `Popover` (portal a `body`, posición fija), así que no la recorta un modal ni un ancestro con `overflow`.
 **Cambios:**

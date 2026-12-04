@@ -202,3 +202,12 @@
     margin-inline-end: var(--ui-space-2, 0.5rem);
   }
 }
+
+.choice[data-loading] {
+  cursor: default;
+}
+.choice[data-loading] .box {
+  position: relative;
+  border-color: transparent;
+  background-color: transparent;
+}

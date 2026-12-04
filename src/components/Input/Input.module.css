@@ -210,3 +210,12 @@
     overflow-wrap: anywhere;
   }
 }
+
+.loading {
+  position: relative;
+  border-color: transparent;
+  background-color: transparent;
+}
+.loading > :not([data-fill]) {
+  visibility: hidden;
+}
