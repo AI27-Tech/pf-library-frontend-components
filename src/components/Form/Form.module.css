@@ -95,6 +95,13 @@
   }
 }
 
+.ui-form-actions-loading {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 /* Barra fija al fondo del área visible (FormActions con sticky) */
 .sticky {
   position: sticky;

@@ -7,9 +7,15 @@ export interface FormContextValue {
   size?: InputSize;
   /** Etiquetas de campo en mayúsculas pequeñas (preajuste `size="lg"`). */
   captionLabels: boolean;
+  /** El formulario está cargando. */
+  loading?: boolean;
 }
 
 export const FormContext = createContext<FormContextValue>({ captionLabels: false });
+
+export function useFormLoading(): boolean {
+  return useContext(FormContext).loading === true;
+}
 
 /** Tamaño efectivo de un control. */
 export function useControlSize(size: InputSize | undefined): InputSize {

@@ -263,6 +263,7 @@ export type {
   SkeletonTableProps,
   SkeletonVariant,
   SkeletonAnimation,
+  LoadingLabels,
 } from "./components/Skeleton";
 // Spinner
 export { Spinner } from "./components/Spinner";

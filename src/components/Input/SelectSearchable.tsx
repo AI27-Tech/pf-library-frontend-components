@@ -6,7 +6,8 @@ import { filterOptions } from "./filterOptions";
 import type { SelectOption, SelectProps } from "./Select";
 import { cx, mergeRefs } from "./utils";
 import { Popover } from "../Popover/Popover";
-import { useControlSize } from "./formContext";
+import { useControlSize, useFormLoading } from "./formContext";
+import { LoadingFill } from "./LoadingFill";
 import { widthStyle } from "./width";
 
 export type SelectSearchableProps = SelectProps;
@@ -43,6 +44,7 @@ export function SelectSearchable({
   noResultsText = "Sin resultados",
 }: SelectSearchableProps) {
   const size = useControlSize(sizeProp);
+  const loading = useFormLoading();
   const effectiveState = invalid ? "error" : state;
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -150,6 +152,25 @@ export function SelectSearchable({
   };
 
   const displayText = isEditing ? query : selectedLabel;
+  if (loading) {
+    return (
+      <div
+        className={selectStyles.selectCustom}
+        data-size={size}
+        data-loading=""
+        style={widthStyle(width, minWidth, maxWidth)}
+        aria-hidden="true"
+      >
+        <div className={cx(styles.field, styles[size], selectStyles.trigger, selectStyles.searchBox)}>
+          <input type="text" className={selectStyles.searchInput} tabIndex={-1} disabled />
+          <span className={cx(styles.adornment, styles.selectArrow)}>
+            <ChevronDown />
+          </span>
+        </div>
+        <LoadingFill inset="0" />
+      </div>
+    );
+  }
 
   return (
     <div

@@ -69,3 +69,8 @@
     gap: var(--ui-space-1);
   }
 }
+
+.loadingLine {
+  position: relative;
+  display: block;
+}

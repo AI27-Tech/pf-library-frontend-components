@@ -71,7 +71,7 @@ export function FormField({
   className,
   children,
 }: FormFieldProps) {
-  const { captionLabels } = useContext(FormContext);
+  const { captionLabels, loading = false } = useContext(FormContext);
   const caps = (labelVariant ?? (captionLabels ? "caps" : "default")) === "caps";
   const sized = width !== undefined || minWidth !== undefined || maxWidth !== undefined;
   const generatedId = useId();
@@ -130,7 +130,7 @@ export function FormField({
       )}
       {control}
       {labelEnd != null && <div className={styles["ui-field-end"]}>{labelEnd}</div>}
-      {error ? (
+      {loading ? null : error ? (
         <span id={errorId} className={styles.error} role="alert">
           {error}
         </span>

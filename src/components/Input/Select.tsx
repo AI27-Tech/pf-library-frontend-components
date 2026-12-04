@@ -7,7 +7,8 @@ import { cx, mergeRefs, type InputSize } from "./utils";
 import { Popover } from "../Popover/Popover";
 import type { InputState } from "./Input";
 import { SelectSearchable } from "./SelectSearchable";
-import { useControlSize } from "./formContext";
+import { useControlSize, useFormLoading } from "./formContext";
+import { LoadingFill } from "./LoadingFill";
 import { widthStyle, type ControlWidth } from "./width";
 
 export interface SelectOption {
@@ -91,6 +92,7 @@ function SelectDefault({
   selectRef,
 }: SelectProps) {
   const size = useControlSize(sizeProp);
+  const loading = useFormLoading();
   const effectiveState = invalid ? "error" : state;
   const interactive = !disabled && !readOnly;
   const [isOpen, setIsOpen] = useState(false);
@@ -115,6 +117,25 @@ function SelectDefault({
     setIsOpen(false);
   };
 
+  if (loading) {
+    return (
+      <div
+        className={selectStyles.selectCustom}
+        data-size={size}
+        data-loading=""
+        style={widthStyle(width, minWidth, maxWidth)}
+        aria-hidden="true"
+      >
+        <button type="button" tabIndex={-1} disabled className={cx(styles.field, styles[size], selectStyles.trigger)}>
+          <span className={selectStyles.displayValue}>{displayLabel}</span>
+          <span className={cx(styles.adornment, styles.selectArrow)}>
+            <ChevronDown />
+          </span>
+        </button>
+        <LoadingFill inset="0" />
+      </div>
+    );
+  }
   return (
     <div
       ref={setRoot}
