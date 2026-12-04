@@ -8,6 +8,10 @@ export const PANEL_LABELS = {
   expand: "Expandir",
   close: "Cerrar conversación",
   conversation: "Conversación",
+  collapsePanel: "Contraer conversación",
+  expandPanel: "Expandir conversación",
+  unreadOne: "1 mensaje sin leer",
+  unreadMany: (n: number) => `${n} mensajes sin leer`,
 };
 export type PanelLabels = typeof PANEL_LABELS;
 

@@ -1,16 +1,40 @@
 .field {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--ui-space-1, 0.25rem);
+  gap: var(--form-field-gap, var(--ui-form-field-gap, var(--ui-space-1, 0.25rem)));
+  width: var(--ui-field-width, auto);
+  max-width: 100%;
   min-width: 0;
   font-family: var(--ui-font-family, inherit);
+}
+.field[data-sized] > * {
+  --ui-control-width: 100%;
+}
+.field[data-align="center"] {
+  margin-inline: auto;
+}
+.field[data-align="end"] {
+  margin-inline-start: auto;
+}
+/* Etiqueta en mayúsculas pequeñas. */
+.ui-field-caps {
+  --label-size: var(--ui-text-label-md-size, 0.6875rem);
+  --label-line: var(--ui-text-label-md-line, 0.875rem);
+  --label-weight: var(--ui-text-label-md-weight, 600);
+  --label-tracking: var(--ui-text-label-md-tracking, 0.05em);
+  --label-transform: uppercase;
+  --label-color: var(--ui-color-text-muted);
 }
 .label {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: var(--ui-font-size-sm, 0.8125rem);
-  font-weight: 600;
-  color: var(--ui-color-text, #e2e8f0);
+  font-size: var(--ui-form-label-font-size, var(--label-size, var(--ui-font-size-sm, 0.75rem)));
+  line-height: var(--ui-form-label-line-height, var(--label-line, inherit));
+  font-weight: var(--ui-form-label-font-weight, var(--label-weight, 600));
+  letter-spacing: var(--ui-form-label-letter-spacing, var(--label-tracking, normal));
+  text-transform: var(--label-transform, none);
+  color: var(--ui-form-label-color, var(--label-color, var(--ui-color-text)));
 }
 .required {
   color: var(--ui-color-danger, #fca5a5);
@@ -49,13 +73,33 @@
     padding-top: 0;
   }
 }
+/* Ranura al final de la etiqueta. */
+.ui-field-has-end {
+  container: ui-field / inline-size;
+}
+.ui-field-end {
+  margin-top: calc(var(--ui-space-3, 0.75rem) - var(--form-field-gap, var(--ui-form-field-gap, var(--ui-space-1, 0.25rem))));
+}
+@container ui-field (min-width: 40rem) {
+  .ui-field-end {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    height: 1lh;
+    margin-top: 0;
+    font-size: var(--ui-form-label-font-size, var(--label-size, var(--ui-font-size-sm, 0.75rem)));
+    line-height: var(--ui-form-label-line-height, var(--label-line, inherit));
+  }
+}
 .help {
-  font-size: var(--ui-font-size-sm, 0.8125rem);
+  font-size: var(--ui-font-size-sm, 0.75rem);
   color: var(--ui-color-text-muted, #94a3b8);
   overflow-wrap: anywhere;
 }
 .error {
-  font-size: var(--ui-font-size-sm, 0.8125rem);
+  font-size: var(--ui-font-size-sm, 0.75rem);
   color: var(--ui-color-danger, #fca5a5);
   overflow-wrap: anywhere;
 }

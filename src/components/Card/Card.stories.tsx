@@ -1,4 +1,4 @@
-import { HardDrive } from "lucide-react";
+import { HardDrive, ShieldCheck } from "lucide-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Card, CardHeader, CardBody, CardFooter } from "./Card";
 import { Button } from "../Button";
@@ -14,7 +14,16 @@ const meta = {
   argTypes: {
     variant: {
       control: "inline-radio",
-      options: ["outlined", "elevated", "filled"],
+      options: ["outlined", "elevated", "filled", "gradient"],
+    },
+    tone: {
+      control: "inline-radio",
+      options: ["brand", "primary", "success", "warning", "danger"],
+      description: "Color predefinido. Solo con `variant=\"gradient\"`.",
+    },
+    gradientColor: {
+      control: "text",
+      description: "Color principal del degradado (cualquier color CSS). Gana sobre `tone`.",
     },
     padding: {
       control: "inline-radio",
@@ -84,6 +93,31 @@ export const Variants: Story = {
           <CardBody>Contenido para la variante {v}.</CardBody>
         </Card>
       ))}
+    </div>
+  ),
+};
+
+export const Gradient: Story = {
+  args: { variant: "gradient", tone: "brand" },
+  render: (args) => (
+    <Card {...args}>
+      <CardHeader title="Monto asegurado" media={<ShieldCheck />} />
+      <CardBody>En 13 viajes</CardBody>
+    </Card>
+  ),
+};
+
+export const GradientColors: Story = {
+  render: () => (
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "var(--ui-space-4)", width: 640 }}>
+      {(["brand", "primary", "success", "warning", "danger"] as const).map((tone) => (
+        <Card key={tone} variant="gradient" tone={tone}>
+          <CardHeader title={tone} media={<ShieldCheck />} />
+        </Card>
+      ))}
+      <Card variant="gradient" gradientColor="#0ea5e9">
+        <CardHeader title="#0ea5e9" media={<ShieldCheck />} />
+      </Card>
     </div>
   ),
 };

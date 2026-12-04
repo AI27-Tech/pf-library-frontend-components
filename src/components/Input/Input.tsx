@@ -3,6 +3,9 @@ import { useRef, useState, type InputHTMLAttributes, type ReactNode, type Ref } 
 import styles from "./Input.module.css";
 import { INPUT_MODE_BY_FORMAT, sanitizeInput, type InputFormat } from "./inputFormat";
 import { cx, type InputSize } from "./utils";
+import { useControlSize, useFormLoading } from "./formContext";
+import { LoadingFill } from "./LoadingFill";
+import { widthStyle, type ControlWidth } from "./width";
 
 export type InputState = "error" | "warning" | "success" | undefined;
 
@@ -10,6 +13,12 @@ export interface InputProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   /** Tamaño de la entrada. */
   size?: InputSize;
+  /** Ancho del campo. */
+  width?: ControlWidth;
+  /** Ancho mínimo del campo. */
+  minWidth?: string;
+  /** Ancho máximo del campo. */
+  maxWidth?: string;
   /** Estado de validación del campo: error (rojo), warning (naranja), success (verde). */
   state?: InputState;
   /** Marca el campo como inválido (también establece aria-invalid). Deprecated: usar `state="error"` en su lugar. */
@@ -43,7 +52,10 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
 }
 
 export function Input({
-  size = "md",
+  size: sizeProp,
+  width,
+  minWidth,
+  maxWidth,
   state,
   invalid = false,
   startAdornment,
@@ -62,6 +74,8 @@ export function Input({
   inputRef,
   ...props
 }: InputProps) {
+  const size = useControlSize(sizeProp);
+  const loading = useFormLoading();
   const innerRef = useRef<HTMLInputElement | null>(null);
   const [revealed, setRevealed] = useState(false);
   // Valor sin control, para decidir si mostrar el botón de borrar.
@@ -97,6 +111,22 @@ export function Input({
     onClear?.();
   }
 
+  if (loading) {
+    return (
+      <div
+        className={cx(styles.field, styles[size], styles.loading, className)}
+        data-size={size}
+        data-loading=""
+        style={widthStyle(width, minWidth, maxWidth)}
+        aria-hidden="true"
+      >
+        {startAdornment && <span className={styles.adornment}>{startAdornment}</span>}
+        <input className={styles.control} tabIndex={-1} disabled />
+        {endAdornment && <span className={styles.adornment}>{endAdornment}</span>}
+        <LoadingFill />
+      </div>
+    );
+  }
   return (
     <div
       className={cx(
@@ -109,6 +139,7 @@ export function Input({
       )}
       data-size={size}
       data-state={effectiveState}
+      style={widthStyle(width, minWidth, maxWidth)}
     >
       {startAdornment && (
         <span className={styles.adornment} aria-hidden="true">

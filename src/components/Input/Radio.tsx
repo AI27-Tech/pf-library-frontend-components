@@ -1,6 +1,8 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import styles from "./Choice.module.css";
 import { cx, type InputSize } from "./utils";
+import { useFormLoading } from "./formContext";
+import { LoadingFill } from "./LoadingFill";
 
 export interface RadioProps
   extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size"> {
@@ -23,6 +25,27 @@ export function Radio({
   invalid = false,
   ...props
 }: RadioProps) {
+  const loading = useFormLoading();
+  if (loading) {
+    return (
+      <span
+        className={cx(
+          styles.choice,
+          styles.radio,
+          size === "sm" && styles.sizeSm,
+          size === "lg" && styles.sizeLg,
+          className,
+        )}
+        data-loading=""
+        aria-hidden="true"
+      >
+        <span className={styles.box}>
+        <LoadingFill radius="inherit" />
+      </span>
+        {label && <span>{label}</span>}
+      </span>
+    );
+  }
   return (
     <label
       className={cx(
