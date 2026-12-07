@@ -202,3 +202,77 @@ describe('Table: cargando', () => {
     expect(screen.queryByText('No hay datos para mostrar.')).toBeNull();
   });
 });
+
+describe('Table: responsive="accordion"', () => {
+  interface Viaje {
+    id: string;
+    estado: string;
+    origen: string;
+    destino: string;
+  }
+  const viajes: Viaje[] = [
+    { id: 'A-1', estado: 'En ruta', origen: 'Monterrey', destino: 'Querétaro' },
+    { id: 'A-2', estado: 'Cerrado', origen: 'Saltillo', destino: 'León' },
+  ];
+  const cols: Column<Viaje>[] = [
+    { key: 'id', header: 'ID', accessor: 'id' },
+    { key: 'estado', header: 'Estado', accessor: 'estado' },
+    { key: 'origen', header: 'Origen', accessor: 'origen' },
+    { key: 'destino', header: 'Destino', accessor: 'destino' },
+  ];
+  const base = { columns: cols, data: viajes, rowKey: (v: Viaje) => v.id, 'aria-label': 'Viajes' };
+  const botones = () => screen.getAllByRole('button', { name: /A-\d/ });
+
+  it('cada fila lleva un botón con aria-expanded y aria-controls hacia las celdas del cuerpo', () => {
+    render(<Table<Viaje> {...base} responsive="accordion" summaryColumns={['id', 'estado']} />);
+    const [primero] = botones();
+    expect(primero).toHaveAttribute('aria-expanded', 'false');
+    const ids = (primero.getAttribute('aria-controls') ?? '').split(' ');
+    expect(ids).toHaveLength(2);
+    const controladas = ids.map((id) => document.getElementById(id));
+    expect(controladas.map((c) => c?.textContent)).toEqual(['Monterrey', 'Querétaro']);
+  });
+
+  it('el nombre accesible del botón es el texto de las celdas de resumen', () => {
+    render(<Table<Viaje> {...base} responsive="accordion" summaryColumns={['id', 'estado']} />);
+    expect(screen.getByRole('button', { name: 'A-1 En ruta' })).toBeInTheDocument();
+  });
+
+  it('defaultExpandedKeys abre filas al inicio', () => {
+    render(<Table<Viaje> {...base} responsive="accordion" defaultExpandedKeys={new Set(['A-2'])} />);
+    const [a, b] = botones();
+    expect(a).toHaveAttribute('aria-expanded', 'false');
+    expect(b).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('el clic en el botón no llama a onRowClick; el clic en una celda sí', async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    render(<Table<Viaje> {...base} responsive="accordion" onRowClick={onRowClick} />);
+    await user.click(botones()[0]);
+    expect(onRowClick).not.toHaveBeenCalled();
+    await user.click(screen.getAllByText('Monterrey')[0]);
+    expect(onRowClick).toHaveBeenCalledWith(viajes[0], 0);
+  });
+
+
+  it('con todas las columnas en el resumen y sin pie, la fila no es desplegable', () => {
+    render(<Table<Viaje> {...base} responsive="accordion" summaryColumns={['id', 'estado', 'origen', 'destino']} />);
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('convive con expandedContent: la misma clave abre la tarjeta y muestra el contenido', async () => {
+    const user = userEvent.setup();
+    render(
+      <Table<Viaje>
+        {...base}
+        responsive="accordion"
+        expandedContent={(v) => <p>Detalle de {v.id}</p>}
+      />,
+    );
+    expect(screen.queryByText('Detalle de A-1')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'A-1' }));
+    expect(screen.getByText('Detalle de A-1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Contraer fila' })).toHaveAttribute('aria-expanded', 'true');
+  });
+});

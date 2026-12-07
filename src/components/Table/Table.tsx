@@ -1,5 +1,5 @@
-import { ArrowUp, ArrowUpDown, ChevronRight } from "lucide-react";
-import { Fragment, type CSSProperties, type ReactNode, type Key } from "react";
+import { ArrowUp, ArrowUpDown, ChevronDown, ChevronRight } from "lucide-react";
+import { Fragment, useId, useState, type CSSProperties, type ReactNode, type Key } from "react";
 import styles from "./Table.module.css";
 import { SkeletonRows } from "./SkeletonRows";
 import { Skeleton } from "../Skeleton/Skeleton";
@@ -52,6 +52,8 @@ export interface TableLabels {
   loading: string;
   /** Nombre accesible del contenedor que se desplaza horizontalmente en modo `scroll`. */
   scrollRegion: string;
+  /** Nombre accesible del botón de una tarjeta de `accordion` que no tiene texto de resumen. */
+  toggleCard: string;
 }
 
 const defaultLabels: TableLabels = {
@@ -62,6 +64,7 @@ const defaultLabels: TableLabels = {
   collapseRow: "Contraer fila",
   loading: "Cargando",
   scrollRegion: "Tabla con desplazamiento horizontal",
+  toggleCard: "Mostrar u ocultar los datos de la fila",
 };
 
 /** `default` es la tabla de siempre. `card` es la tarjeta redondeada del portal cliente. */
@@ -91,10 +94,29 @@ export interface TableProps<T> {
    * una fila no sea expandible.
    */
   expandedContent?: (row: T, rowIndex: number) => ReactNode;
-  /** Conjunto controlado de claves de fila expandidas. */
+  /**
+   * Conjunto controlado de claves de fila expandidas.
+   *
+   * Con `responsive="accordion"` es también el estado de apertura de las tarjetas del teléfono, y
+   * convive con `expandedContent` sin duplicarse.
+   */
   expandedKeys?: Set<Key>;
-  /** Llamado cuando se expande o contrae una fila. */
+  /** Llamado cuando se expande o contrae una fila (o una tarjeta con `responsive="accordion"`). */
   onExpandedChange?: (keys: Set<Key>) => void;
+  /** Filas abiertas al inicio. Solo con `responsive="accordion"` y sin `expandedKeys` (no controlado). */
+  defaultExpandedKeys?: Set<Key>;
+  /**
+   * Solo con `responsive="accordion"`: las `key` de las columnas que se ven con la tarjeta cerrada
+   * (en el orden de `columns`). Las demás se muestran al abrirla. Por defecto, la primera columna.
+   * Las claves que no existen se ignoran; si ninguna existe se usa la primera columna.
+   */
+  summaryColumns?: string[];
+  /**
+   * Solo con `responsive="accordion"`: contenido al pie de la tarjeta abierta (por ejemplo, un
+   * enlace de detalle). No se muestra en la tabla de pantallas anchas. Devuelve `null` para omitirlo.
+   * Un enlace o botón aquí no abre ni cierra la tarjeta.
+   */
+  rowFooter?: (row: T, rowIndex: number) => ReactNode;
   /**
    * Estado de carga. Muestra filas en skeleton en lugar de datos. Con `variant="card"` se
    * muestra un solo bloque con el radio de la tarjeta y el alto de `loadingRows` filas.
@@ -131,8 +153,12 @@ export interface TableProps<T> {
    * Cómo se muestra en pantallas angostas (menos de 640 px de contenedor).
    * - `"scroll"` (por defecto): la tabla conserva su forma y se desplaza horizontalmente dentro de su contenedor.
    * - `"stacked"`: cada fila se muestra como una tarjeta con el nombre de la columna junto a su valor.
+   * - `"accordion"`: como `"stacked"`, pero cada tarjeta se despliega. Cerrada muestra solo las
+   *   columnas de `summaryColumns`; el botón del encabezado la abre y la cierra, y pueden quedar
+   *   varias abiertas. No ofrece el orden por columna (igual que `"stacked"`): el encabezado de
+   *   la tabla no se muestra ni se puede enfocar en esta vista.
    */
-  responsive?: "scroll" | "stacked";
+  responsive?: "scroll" | "stacked" | "accordion";
   className?: string;
   /** Etiqueta de accesibilidad / leyenda para la tabla. */
   "aria-label"?: string;
@@ -182,6 +208,9 @@ export function Table<T>({
   expandedContent,
   expandedKeys,
   onExpandedChange,
+  defaultExpandedKeys,
+  summaryColumns,
+  rowFooter,
   loading = false,
   loadingRows = 5,
   emptyState,
@@ -200,7 +229,11 @@ export function Table<T>({
   const selectedCount = selectedKeys?.size ?? 0;
   const selectable = Boolean(selectedKeys && onSelectionChange);
   const expandable = Boolean(expandedContent);
-  const stacked = responsive === "stacked";
+  const accordion = responsive === "accordion";
+  // `accordion` es `stacked` con tarjetas desplegables: comparten roles, etiquetas y estilos.
+  const stacked = responsive === "stacked" || accordion;
+  const baseId = useId();
+  const [openInterno, setOpenInterno] = useState<Set<Key>>(() => new Set(defaultExpandedKeys ?? []));
   const isCard = variant === "card";
   const resolvedDensity: TableDensity = density ?? (isCard ? "spacious" : "comfortable");
   const resolvedStriped = striped ?? !isCard;
@@ -213,13 +246,24 @@ export function Table<T>({
   const totalCols =
     columns.length + (selectable ? 1 : 0) + (expandable ? 1 : 0);
 
+  // En `accordion` el estado de apertura puede ser interno; fuera de él solo existe el controlado.
+  const abiertas: Set<Key> | undefined = accordion ? (expandedKeys ?? openInterno) : expandedKeys;
+
   const toggleExpanded = (key: Key) => {
-    if (!onExpandedChange) return;
-    const next = new Set(expandedKeys ?? []);
+    if (!accordion && !onExpandedChange) return;
+    const next = new Set(abiertas ?? []);
     if (next.has(key)) next.delete(key);
     else next.add(key);
-    onExpandedChange(next);
+    if (accordion && expandedKeys === undefined) setOpenInterno(next);
+    onExpandedChange?.(next);
   };
+
+  // Columnas del resumen: las pedidas que existan; si no hay ninguna, la primera.
+  const clavesResumen = new Set(summaryColumns?.filter((k) => columns.some((c) => c.key === k)));
+  if (clavesResumen.size === 0 && columns.length > 0) clavesResumen.add(columns[0].key);
+  const numResumen = columns.filter((c) => clavesResumen.has(c.key)).length;
+  // Plantilla de la cuadrícula del encabezado de la tarjeta: [selección] resumen… [chevrón].
+  const plantillaTarjeta = `${selectable ? "auto " : ""}minmax(0, 1fr)${" auto".repeat(Math.max(numResumen - 1, 0))} var(--tbl-acc-chevron-col)`;
 
   const allSelected =
     selectable && data.length > 0 &&
@@ -307,6 +351,7 @@ export function Table<T>({
           resolvedStriped && styles.striped,
           stickyHeader && styles.stickyHeader,
           stacked && styles.stacked,
+          accordion && styles["ui-table-accordion"],
         )}
         aria-label={ariaLabel ?? (loading ? labels.loading : undefined)}
         aria-busy={loading || undefined}
@@ -389,8 +434,26 @@ export function Table<T>({
               const key = getKey(row, rowIndex);
               const isSelected = selectable && selectedKeys!.has(key);
               const detail = expandedContent?.(row, rowIndex);
-              const isExpanded =
-                expandable && !!detail && !!expandedKeys?.has(key);
+              const open = !!abiertas?.has(key);
+              const isExpanded = expandable && !!detail && open;
+              const footer = accordion ? rowFooter?.(row, rowIndex) : null;
+              const hasFooter = footer !== null && footer !== undefined && footer !== false;
+              const bodyCols = columns.filter((c) => !clavesResumen.has(c.key));
+              const rowId = `${baseId}-${rowIndex}`;
+              const cellId = (colIndex: number) => `${rowId}-c${colIndex}`;
+              const footerId = `${rowId}-footer`;
+              const detailId = `${rowId}-detail`;
+              const summaryIds = columns
+                .map((c, i) => (clavesResumen.has(c.key) ? cellId(i) : null))
+                .filter((id): id is string => id !== null);
+              const bodyIds = [
+                ...columns.map((c, i) => (clavesResumen.has(c.key) ? null : cellId(i))),
+                hasFooter ? footerId : null,
+                isExpanded ? detailId : null,
+              ].filter((id): id is string => id !== null);
+              // Sin nada que mostrar al abrir, la tarjeta no es desplegable.
+              const hasToggle = accordion && (bodyCols.length > 0 || hasFooter || !!detail);
+              let colResumen = selectable ? 1 : 0;
               return (
                 <Fragment key={key}>
                   <tr
@@ -399,12 +462,36 @@ export function Table<T>({
                       onRowClick && styles.clickableRow,
                       isSelected && styles.selected,
                       isExpanded && styles.expandedRow,
+                      accordion && styles["ui-table-acc-row"],
+                      hasToggle && styles["ui-table-acc-has-toggle"],
                     )}
+                    data-accordion-open={accordion && open ? "true" : undefined}
+                    style={accordion ? ({ "--tbl-acc-template": plantillaTarjeta } as CSSProperties) : undefined}
                     onClick={
                       onRowClick ? () => onRowClick(row, rowIndex) : undefined
                     }
                     role={role("row")}
                   >
+                    {hasToggle && (
+                      <td
+                        className={styles["ui-table-acc-toggle-cell"]}
+                        // Abrir o cerrar la tarjeta no es "hacer clic en la fila".
+                        onClick={(e) => e.stopPropagation()}
+                        role={role("cell")}
+                      >
+                        <button
+                          type="button"
+                          className={styles["ui-table-acc-toggle"]}
+                          aria-expanded={open}
+                          aria-controls={bodyIds.join(" ") || undefined}
+                          aria-labelledby={summaryIds.length > 0 ? summaryIds.join(" ") : undefined}
+                          aria-label={summaryIds.length > 0 ? undefined : labels.toggleCard}
+                          onClick={() => toggleExpanded(key)}
+                        >
+                          <ChevronDown className={styles["ui-table-acc-chevron"]} aria-hidden="true" />
+                        </button>
+                      </td>
+                    )}
                     {expandable && (
                       <td
                         className={cx(styles.td, styles.expandCell)}
@@ -438,29 +525,50 @@ export function Table<T>({
                         />
                       </td>
                     )}
-                    {columns.map((col) => (
-                      <td
-                        key={col.key}
-                        className={cx(
-                          styles.td,
-                          alignClass(col.align),
-                          col.truncate && styles.truncate,
-                        )}
-                        style={col.minWidth ? { minWidth: col.minWidth } : undefined}
-                        data-label={stacked ? columnLabel(col) : undefined}
-                        role={role("cell")}
-                      >
-                        {col.cell
-                          ? col.cell(row, rowIndex)
-                          : col.accessor
-                            ? (row[col.accessor] as ReactNode)
-                            : null}
+                    {columns.map((col, colIndex) => {
+                      const esResumen = accordion && clavesResumen.has(col.key);
+                      if (esResumen) colResumen += 1;
+                      return (
+                        <td
+                          key={col.key}
+                          id={accordion ? cellId(colIndex) : undefined}
+                          className={cx(
+                            styles.td,
+                            alignClass(col.align),
+                            col.truncate && styles.truncate,
+                            accordion && (esResumen ? styles["ui-table-acc-summary"] : styles["ui-table-acc-body"]),
+                            esResumen && colResumen > (selectable ? 1 : 0) + 1 && styles["ui-table-acc-summary-end"],
+                          )}
+                          style={
+                            esResumen
+                              ? ({
+                                  ...(col.minWidth ? { minWidth: col.minWidth } : {}),
+                                  "--tbl-acc-col": colResumen,
+                                } as CSSProperties)
+                              : col.minWidth
+                                ? { minWidth: col.minWidth }
+                                : undefined
+                          }
+                          data-label={stacked && !esResumen ? columnLabel(col) : undefined}
+                          role={role("cell")}
+                        >
+                          {col.cell
+                            ? col.cell(row, rowIndex)
+                            : col.accessor
+                              ? (row[col.accessor] as ReactNode)
+                              : null}
+                        </td>
+                      );
+                    })}
+                    {hasFooter && (
+                      <td id={footerId} className={styles["ui-table-acc-footer"]} role={role("cell")}>
+                        {footer}
                       </td>
-                    ))}
+                    )}
                   </tr>
                   {isExpanded && (
                     <tr className={styles.detailRow} role={role("row")}>
-                      <td className={styles.detailCell} colSpan={totalCols} role={role("cell")}>
+                      <td id={detailId} className={styles.detailCell} colSpan={totalCols} role={role("cell")}>
                         {detail}
                       </td>
                     </tr>

@@ -181,6 +181,7 @@
   --ui-table-skeleton-header-height: 3.3125rem; /* 53px: encabezado de card */
   --ui-table-skeleton-row-height: 3.375rem;     /* 54px: fila de card */
   --ui-table-empty-padding-y: 2.5rem;        /* 40px: estado vacío de la variante card */
+  --ui-table-accordion-chevron-size: 1.25rem; /* 20px: chevrón de la tarjeta desplegable (responsive="accordion") */
 
   /* ── Formularios ────────────────────────────────────────────────────────
      Ganchos que se sobrescriben desde el contenedor (className en Form).
@@ -191,6 +192,11 @@
   --ui-control-width-lg: 24rem;  /* 384px */
   --ui-control-width-xl: 32rem;  /* 512px */
 
+  /* ── Mensajes: hilo y compositor integrados (variant="integrated") ─────── */
+  --ui-message-bubble-max-width: 85%;           /* ancho máximo de una burbuja respecto del hilo */
+  --ui-composer-max-lines: 6;                   /* líneas que crece el campo antes de desplazarse */
+  --ui-composer-line-height: 1.5rem;            /* 24px: alto de una línea del campo integrado */
+  --ui-composer-send-size: 2.25rem;             /* 36px: botón de enviar (44 px con puntero grueso) */
   /* ── Panel de mensajes flotante ─────────────────────────────────────────
      Comparte con el Sidebar flotante. */
   --ui-floating-panel-width: 22rem;

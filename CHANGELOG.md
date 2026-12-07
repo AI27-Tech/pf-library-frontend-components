@@ -6,7 +6,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-
 ## [0.3.0-beta.3] — 2026-12-02
 ### Agregado
 - **`Card` variante `gradient`** (`tone`, `gradientColor`): tarjeta con degradado cuyo color principal es una entrada (un tono del tema o cualquier color CSS). El texto blanco cumple 4.5:1 con cualquier color y en los dos temas. **`Stat variant="gradient"`** (`size`) y **`StatGroup`** (cuadrícula que responde al ancho de su contenedor).
@@ -30,6 +29,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **`DescriptionList loading`** y `loadingItems`: pinta los nombres de `items` y una barra por valor; respeta `columns` y `orientation`.
   - **`Alert loading`** y `loadingLines`: contorno neutro sin tono, icono ni botón de cerrar; `role="status"`, no `alert`.
   - **`Badge loading`** y `loadingWidth` (7rem por defecto): barra del alto y la forma del badge.
+- **`MessageThread variant="integrated"`** (la «Parte B» del panel de mensajes que había quedado pendiente): hilo sin fondo, bordes ni divisores. El día es un texto centrado dentro de una `section` con su encabezado (`dayHeadingLevel`, `h3` por defecto). Los mensajes seguidos del mismo lado, del mismo día y a no más de `groupWindowMs` (5 min por defecto) forman una racha con una sola hora (`<time dateTime>`) arriba de su primer mensaje. La esquina del lado del autor se reduce en el último mensaje de la racha; el texto respeta saltos de línea y corta palabras largas y URLs. «Cargar mensajes anteriores» es un enlace de texto centrado. Los pendientes van al final, atenuados, con «Enviando…» o «No se envió» y «Reintentar». Baja al final al abrir y con cada mensaje nuevo salvo que se haya subido a leer (`scrollThreshold`, 4 rem por defecto); al anteponer historia conserva el punto de lectura aunque `loadingPrevious` no cambie. Carga: tres burbujas de `Skeleton` en un `role="status"` con nombre de `labels.loadingMessages`. Props nuevas de `MessageThread`: `variant`, `groupWindowMs`, `showAuthor` (`false` por defecto: el nombre del otro lado no se repite; con `true` la racha también se corta al cambiar de autor), `scrollThreshold`, `dayHeadingLevel`, `locale`, `formatTime` y `formatDay`. `locale` (`es-MX`), `formatTime` y `formatDay` también aplican a la variante `default`; `labels` de `MessageThread` acepta ahora también las claves de `BUBBLE_LABELS` (`sending`, `failed`, `retry`).
+- **`MessageComposer variant="integrated"`**: una sola caja redondeada con borde suave, el campo arriba y el botón de enviar abajo a la derecha. El campo crece hasta `--ui-composer-max-lines` líneas y luego se desplaza. Enter envía, Shift+Enter agrega un salto, no envía durante un IME y el cuerpo se envía recortado. Con `sending` solo se bloquea el botón y el campo sigue libre. Con `disabled`, `solo_lectura` o `cerrada` el marcador explica por qué. Sin adjuntos salvo que se pase `onAttach`. Foco visible con `:focus-within`.
+- **`groupMessages(mensajes, opciones?)`**: `opciones.ventanaMs` y `opciones.mismoLado`. Sin opciones el criterio no cambia. Se exportan `mismoAutor`, `GroupMessagesOptions`, `MessageThreadVariant` y `MessageComposerVariant`.
+- **`MessageBubble`**: `locale` y `formatTime`.
+- **`LIST_LABELS`**: `messages` («Mensajes») y `loadingMessages` («Cargando mensajes»). **`COMPOSER_LABELS`**: `closed` («Conversación cerrada») y `unavailable` («No disponible»).
+- **`Timeline fit="fill"`** (solo con orientación horizontal; por defecto `"scroll"`, igual que antes): sin relleno lateral ni `scrollIntoView`; los puntos se reparten el ancho por igual y cada etiqueta queda centrada bajo su marcador, con el primero y el último completos. Si no caben con `minItemWidth`, la fila sigue siendo desplazable dentro de su contenedor. `stackBelow` funciona igual. Tipo exportado: `TimelineFit`.
+- **`Table responsive="accordion"`**: igual que `"stacked"` (una tarjeta por fila bajo 40 rem de contenedor), pero cada tarjeta se despliega. Props nuevas: `summaryColumns` (claves visibles con la tarjeta cerrada, por defecto la primera columna), `rowFooter(row, index)` (pie de la tarjeta abierta; no se ve en la tabla ancha) y `defaultExpandedKeys`. El estado de apertura reutiliza `expandedKeys` y `onExpandedChange`; sin `expandedKeys` es no controlado. Con `expandedContent` la misma clave abre la tarjeta y muestra el contenido debajo (la columna de expandir se oculta en la vista de teléfono). El encabezado de la tarjeta es un `button` de al menos 44 px con `aria-expanded`, `aria-controls` (las celdas del cuerpo y el pie, separadas por espacio) y como nombre el texto de las celdas de resumen; el chevrón gira sin animación con movimiento reducido. Un enlace o botón de una celda de resumen no abre ni cierra la tarjeta, y abrirla no llama a `onRowClick`. `TableLabels.toggleCard` es el nombre de respaldo del botón.
+- Tokens nuevos: `--ui-message-bubble-max-width` (85 %), `--ui-composer-max-lines` (6), `--ui-composer-line-height` (1.5rem), `--ui-composer-send-size` (2.25rem) y `--ui-table-accordion-chevron-size` (1.25rem). Sin colores nuevos.
 ### Cambiado
 - **`Table`**: el encabezado ordenable es un `button` dentro del `th` (antes el clic iba en el `th`) y lleva `aria-sort="none"` sin orden. La flecha doble sin orden es `ArrowUpDown` (antes `ChevronsUpDown`). El foco del botón de ordenar, del de expandir, del checkbox y de los enlaces de celda usa el contorno primario en todas las variantes.
 - **`Table`**: `onSortChange` se declara como método y recibe `SortState | null`. Un handler `(sort: SortState) => void` sigue compilando; solo recibe `null` quien activa `allowUnsort`.
@@ -37,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--ui-shadow-gradient-card` reutiliza `--ui-shadow-floating`, con el mismo valor.
 - **`TimePicker`** llena su columna por defecto (`width="full"`), como `DateInput`; antes medía lo de su contenido. El segmento AM/PM pasa de 2.6 em a 3.4 em y las acciones del campo tienen 8 px de separación. En móvil aplica el alto táctil mínimo de 44 px, como los demás campos.
 - **`DateTimeInput`** ya no fija `size="md"` por defecto: toma el del `Form` o `md`.
+- `etiquetaDia` y `formatHora` (internos) aceptan un `locale`; el valor por defecto sigue siendo `es-MX`.
 ### Arreglado
 - **`Tabs`**: el primer Tab se saltaba la lista y caía en el panel, porque `scrollIntoView` movía el punto de partida de la navegación por teclado. Ahora se desplaza la lista directamente.
 - `build:lib` excluye `src/stories`; las clases nuevas de `SortableFieldList` llevan prefijo `ui-`.
@@ -46,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Pendiente de validación de Diseño
 - Colores literales nuevos, iguales en los dos temas: `--ui-gradient-on` y `--ui-gradient-shade`, `--ui-floating-scrim` y las sombras `--ui-shadow-floating` y `--ui-shadow-floating-tooltip`.
 - `--ui-alert-blink-bg-mix` queda en 38 %, no en 42 %, para que el texto de `warning` y `success` cumpla AA en el pico.
-- `mobile="rail" | "drawer"` en `Sidebar` no se ofrece, y la Parte B del panel de mensajes (hilo y compositor nuevos) queda para un segundo paso.
+- `mobile="rail" | "drawer"` en `Sidebar` no se ofrece, y la Parte B del panel de mensajes (hilo y compositor nuevos) se resolvió en esta misma versión (`variant="integrated"`).
 - Escala `--ui-control-width-*`: 6, 10, 16, 24 y 32 rem son una propuesta.
 - `labelEnd` baja debajo del control a 40 rem, no a 28 rem como pedía el brief: el test de breakpoints solo admite 40 y 64 rem.
 - El apilado por contenedor es opt-in (`responsive="container"`): un formulario junto a una barra o un panel puede quedar en 394 px y entonces se apila. Hacerlo por defecto cambiaría los formularios del portal interno dentro de modales.
@@ -56,7 +64,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - En la variante por defecto de `Select` las opciones pasan de `button` a `role="option"`: quien las consulta con `getByRole('button')` debe usar `getByRole('option')`. No hay navegación con flechas en esa variante (ya no la había).
 - Los fallbacks hexadecimales (`var(--ui-color-text, #e2e8f0)`) que esta versión había agregado en `Sidebar`, `Table`, `MessagePanel` flotante y `FormField` se quitaron, como en la entrada de `Visor CSS` anterior. Los tokens `--ui-color-*` y `--ui-focus-outline-color` existen en `:root` y en los dos `data-theme`; se midieron los colores en dos temas y no cambia ninguno. Hace falta cargar `styles.css`.
 - Estados `loading`: en carga, `Form` deja el control real en el DOM con `visibility: hidden` para medir lo mismo. La barra usa el esqueleto de siempre (`Skeleton`, tokens de superficie) y el radio `--ui-control-radius`; `Alert loading` usa `--ui-color-text-muted` como tono neutro.
+- `variant="integrated"` convive con `default`; no se cambia el valor por defecto (pregunta abierta 1).
+- En `integrated`, el nombre del autor sale solo con `showAuthor`. No hay regla automática para conversaciones con más de dos participantes (pregunta abierta 2).
+- `fit="fill"` es explícito; no se activa solo con pocos pasos (pregunta abierta 3).
+- `accordion` no ofrece orden en la vista de teléfono: el encabezado se oculta y no se enfoca, a diferencia de `stacked`, que lo deja recortado pero enfocable (pregunta abierta 4).
+- Radio de las burbujas `--ui-radius-2xl` y esquina reducida `--ui-radius-lg` (8 px; la referencia usa 6 px). Texto de 14 px (`--ui-font-size-body-lg`).
+- Hora de la racha en `--ui-color-text-muted` completo (la referencia usa 70 % de opacidad, que no cumple AA).
+- Una racha se corta por lado, no por autor (como en la referencia), y con `showAuthor` también por autor. El límite de `groupWindowMs` se incluye («a no más de»); el criterio de la variante `default` sigue siendo «menos de 5 min».
+- El encabezado de cada día es un `h3` por defecto; `dayHeadingLevel` lo ajusta a la página.
+- Las clases nuevas llevan prefijo `ui-` (`ui-msg-*`, `ui-table-acc-*`), por la regla del manifiesto de clases.
 ### Registro de cambios
+#### 2026:12:07 16:30 — Hilo y compositor integrados, `Timeline fit="fill"` y `Table responsive="accordion"`
+**Resumen:** Tercer paquete del portal cliente, pensado para cualquier plataforma: ningún texto ni nombre del dominio de AI27; todo texto sale de `labels` y las fechas de `locale` o de un formateador propio. Todo es opcional: sin las props nuevas cada componente se ve y se comporta igual.
+**Cambios:**
+- `MessageThread` y `MessageComposer` suman `variant="integrated"` (ver Agregado). El hilo integrado es `IntegratedThread` (interno) y no toca `MessageList`.
+- `Timeline` suma `fit="fill"` con CSS propio bajo `data-fit="fill"` y `--tl-count`.
+- `Table` suma `accordion`: el encabezado de la tarjeta es una cuadrícula con el botón debajo de las celdas de resumen (`pointer-events: none`, salvo enlaces y controles).
+- Pruebas: `MessageIntegrated.test.tsx` (hilo, desplazamiento y compositor), `Timeline.test.tsx`, `Table.test.tsx` y `Table.accordion.responsive.tsx` (Chromium: 320 y 375 px, desbordamiento, área táctil y clics). Stories: `Integrada*`, `CompositorIntegrado`, `Fill*`, `ScrollAngosta`, `Acordeon*` y las responsivas `IntegradaMobile`, `FillMobile` y `MobileAcordeon`.
+**Decisiones que requieren validación:** ver «Pendiente de validación de Diseño».
+**Archivos modificados:**
+- `src/components/MessagePanel/{IntegratedThread.tsx,MessageIntegrated.module.css,MessageIntegrated.test.tsx,MessageThread.tsx,MessageComposer.tsx,MessageList.tsx,groupMessages.ts,labels.ts,utils.ts,index.ts,MessagePanel.stories.tsx}`
+- `src/components/Timeline/{Timeline.tsx,Timeline.module.css,timelineUtils.ts,index.ts,Timeline.test.tsx,Timeline.stories.tsx}`
+- `src/components/Table/{Table.tsx,Table.module.css,Table.test.tsx,Table.stories.tsx,Table.accordion.responsive.tsx}`
+- `src/styles/tokens.css`, `src/index.ts`
 #### 2026:12:04 12:05 — Estados de carga: Form, DescriptionList, Alert y Badge
 **Resumen:** Octavo brief del portal cliente. `Form`, `DescriptionList`, `Alert` y `Badge` aceptan `loading` y miden lo mismo que cargados, para que el cliente borre sus pantallas de carga hechas a mano (`NuevaSolicitudSkeleton`, `ViajeDetailPendiente`). Sin `loading` nada cambia.
 **Cambios:**
