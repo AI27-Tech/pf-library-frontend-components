@@ -1,6 +1,7 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useContext, type HTMLAttributes, type ReactNode } from "react";
 import { GripVertical, Plus, Trash2 } from "lucide-react";
 import { Button } from "../Button";
+import { FormContext } from "../Input/formContext";
 import { cx } from "../../utils/cx";
 import { SORTABLE_FIELD_LABELS, type SortableFieldListLabels } from "./labels";
 import { useSortable, type SortableChange, type SortableDragItem } from "./useSortable";
@@ -66,6 +67,7 @@ export function SortableFieldList<T extends SortableFieldItem = SortableFieldIte
   ...props
 }: SortableFieldListProps<T>) {
   const text = { ...SORTABLE_FIELD_LABELS, ...labels };
+  const { captionLabels } = useContext(FormContext);
   const sortable = useSortable({
     items,
     onReorder,
@@ -75,7 +77,7 @@ export function SortableFieldList<T extends SortableFieldItem = SortableFieldIte
   });
 
   return (
-    <div className={cx(styles.root, className)}>
+    <div className={cx(styles.root, className)} data-caption={captionLabels || undefined}>
       {/* Una posición por índice: el `li` y su etiqueta no cambian de sitio; la tarjeta sí. */}
       <ul className={styles.list} {...props}>
         {items.map((item, index) => {

@@ -3,6 +3,7 @@ import type { Key } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Table, type Column, type SortState } from "./Table";
 import { Badge } from "../Badge";
+import { Siren } from "lucide-react";
 import { Button } from "../Button";
 import { Pagination } from "../Pagination";
 import { responsiveStory } from "../../stories/responsiveStory";
@@ -480,3 +481,135 @@ const tabletStory: StoryObj<typeof Table<Viaje>> = {
 
 /** Tablet: la misma tabla en 768 px; en el ancho del contenedor se ve como tabla. */
 export const Tablet = responsiveStory("tablet", tabletStory);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Variante card (Historial de Viajes del portal cliente)
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface ViajeHistorial {
+  id: string;
+  ruta: string;
+  estado: "En tránsito" | "Entregado" | "Solicitado";
+  incidencia: boolean;
+}
+
+const viajesHistorial: ViajeHistorial[] = [
+  { id: "VJ-2045", ruta: "Ciudad de México → Monterrey, entrega en patio de maniobras norte", estado: "En tránsito", incidencia: true },
+  { id: "VJ-2044", ruta: "Guadalajara → Puebla", estado: "Entregado", incidencia: false },
+  { id: "VJ-2043", ruta: "Veracruz → Querétaro", estado: "Solicitado", incidencia: false },
+];
+
+const estadoVariante = { "En tránsito": "info", Entregado: "secure", Solicitado: "neutral" } as const;
+
+const columnasViajes: Column<ViajeHistorial>[] = [
+  {
+    key: "id",
+    header: "ID",
+    sortable: true,
+    cell: (v) => (
+      <a href={`#${v.id}`} onClick={(e) => e.stopPropagation()} style={{ color: "var(--ui-color-primary)" }}>
+        {v.id}
+      </a>
+    ),
+  },
+  { key: "ruta", header: "Ruta", accessor: "ruta", sortable: true },
+  {
+    key: "estado",
+    header: "Estado",
+    sortable: true,
+    cell: (v) => <Badge variant={estadoVariante[v.estado]}>{v.estado}</Badge>,
+  },
+  {
+    key: "incidencia",
+    header: "Incidencia",
+    align: "center",
+    cell: (v) => (v.incidencia ? <Siren size={16} aria-label="Con incidencia" /> : null),
+  },
+];
+
+export const CardVariant: Story = {
+  render: () => {
+    const [sort, setSort] = useState<SortState | null>({ key: "id", direction: "asc" });
+    return (
+      <Table<ViajeHistorial>
+        variant="card"
+        aria-label="Historial de viajes"
+        columns={columnasViajes}
+        data={viajesHistorial}
+        rowKey={(v) => v.id}
+        sort={sort}
+        allowUnsort
+        onSortChange={setSort}
+        onRowClick={() => undefined}
+      />
+    );
+  },
+};
+
+export const CardEmpty: Story = {
+  render: () => (
+    <Table<ViajeHistorial>
+      variant="card"
+      aria-label="Historial vacío"
+      columns={columnasViajes}
+      data={[]}
+      emptyState={<span>No hay viajes para mostrar.</span>}
+    />
+  ),
+};
+
+export const CardLoading: Story = {
+  render: () => (
+    <Table<ViajeHistorial>
+      variant="card"
+      aria-label="Historial de viajes"
+      columns={columnasViajes}
+      data={viajesHistorial}
+      loading
+    />
+  ),
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+// responsive="accordion".
+// ─────────────────────────────────────────────────────────────────────────────
+const columnasAcordeon: Column<Viaje>[] = [
+  { key: "folio", header: "Folio", accessor: "folio", sortable: true },
+  {
+    key: "estado",
+    header: "Estado",
+    cell: (v) => <Badge variant={colorEstado[v.estado]}>{v.estado}</Badge>,
+  },
+  { key: "origen", header: "Origen", accessor: "origen" },
+  { key: "destino", header: "Destino", accessor: "destino" },
+  { key: "unidad", header: "Unidad", accessor: "unidad" },
+];
+type StoryViaje = StoryObj<typeof Table<Viaje>>;
+const argsAcordeon = {
+  columns: columnasAcordeon,
+  data: viajes.slice(0, 6),
+  rowKey: (v: Viaje) => v.id,
+  "aria-label": "Viajes",
+  responsive: "accordion" as const,
+  summaryColumns: ["folio", "estado"],
+  rowFooter: (v: Viaje) => <a href={`#${v.folio}`}>Ver detalle</a>,
+};
+
+export const Acordeon: StoryViaje = {
+  args: argsAcordeon,
+  decorators: [(Historia) => <div style={{ maxWidth: 375 }}><Historia /></div>],
+};
+
+export const AcordeonCard: StoryViaje = {
+  args: { ...argsAcordeon, variant: "card" },
+  decorators: [(Historia) => <div style={{ maxWidth: 375 }}><Historia /></div>],
+};
+
+export const AcordeonConSeleccion: StoryViaje = {
+  args: { ...argsAcordeon, summaryColumns: ["folio", "estado"] },
+  decorators: [(Historia) => <div style={{ maxWidth: 375 }}><Historia /></div>],
+  render: (args) => {
+    const [seleccion, setSeleccion] = useState<Set<Key>>(new Set());
+    return <Table<Viaje> {...args} selectedKeys={seleccion} onSelectionChange={setSeleccion} />;
+  },
+};

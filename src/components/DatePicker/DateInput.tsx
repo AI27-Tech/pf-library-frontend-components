@@ -2,6 +2,8 @@ import { CalendarDays, X } from "lucide-react";
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Input } from "../Input/Input";
 import type { InputSize } from "../Input/utils";
+import { useControlSize } from "../Input/formContext";
+import { wrapperWidthStyle, type ControlWidth } from "../Input/width";
 import { Popover } from "../Popover/Popover";
 import { Calendar } from "./Calendar";
 import styles from "./DateInput.module.css";
@@ -38,7 +40,14 @@ export interface DateInputProps {
   clearable?: boolean;
   /** Texto de ayuda del campo vacío. Por defecto: "DD/MM/AAAA". */
   placeholder?: string;
+  /** Tamaño. */
   size?: InputSize;
+  /** Ancho del campo. */
+  width?: ControlWidth;
+  /** Ancho mínimo del campo. */
+  minWidth?: string;
+  /** Ancho máximo del campo. */
+  maxWidth?: string;
   /** Marca el campo como inválido. */
   invalid?: boolean;
   disabled?: boolean;
@@ -95,7 +104,10 @@ export function DateInput({
   presets,
   clearable = false,
   placeholder = "DD/MM/AAAA",
-  size = "md",
+  size: sizeProp,
+  width,
+  minWidth,
+  maxWidth,
   invalid = false,
   disabled = false,
   readOnly = false,
@@ -107,6 +119,7 @@ export function DateInput({
   displayFormat = "DD/MM/AAAA",
   className,
 }: DateInputProps) {
+  const size = useControlSize(sizeProp);
   const generatedId = useId();
   const popoverId = `${generatedId}-calendario`;
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -228,12 +241,17 @@ export function DateInput({
   const showClear = clearable && interactive && committed !== "";
 
   return (
-    <div ref={anchorRef} className={[styles.root, className].filter(Boolean).join(" ")}>
+    <div
+      ref={anchorRef}
+      className={[styles.root, className].filter(Boolean).join(" ")}
+      style={wrapperWidthStyle(width, minWidth, maxWidth)}
+    >
       <Input
         inputRef={inputRef}
         id={id}
         name={name}
         size={size}
+        width="full"
         invalid={invalid}
         disabled={disabled}
         readOnly={readOnly}

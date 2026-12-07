@@ -64,6 +64,149 @@
   box-shadow: 0 0 0 3px var(--ui-focus-ring, rgba(124, 157, 240, 0.5));
 }
 
+/* ── Variante gradient ───────────────────────────────────────────────────────
+   El color principal es una entrada: `tone` (preset) o `gradientColor` (cualquier
+   color CSS). Ambos escriben --card-gradient-base; lo demás se deriva de él.
+   Va después de .padding-* y .clickable para ganar con igual especificidad. */
+.ui-card-gradient {
+  /* Parada final de respaldo (navegadores sin sintaxis de color relativo): mezcla
+     con negro en oklab al porcentaje de la luminosidad máxima. Como la luminosidad
+     de cualquier color es <= 1, el resultado nunca pasa de ese máximo. */
+  --card-gradient-to: color-mix(
+    in oklab,
+    var(--card-gradient-base) calc(var(--ui-gradient-lightness-max) * 100%),
+    var(--ui-gradient-shade)
+  );
+  --card-gradient-from: color-mix(
+    in oklab,
+    var(--card-gradient-to) var(--card-gradient-from-mix, var(--ui-gradient-from-mix)),
+    var(--ui-gradient-shade)
+  );
+  --card-pad: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: var(--ui-gradient-card-min-height);
+  padding: var(--ui-gradient-card-padding);
+  border: 0;
+  border-radius: var(--ui-radius-3xl);
+  /* Respaldo si el degradado no se puede resolver: negro con texto blanco. */
+  background-color: var(--ui-gradient-shade);
+  background-image: linear-gradient(
+    to bottom right in oklab,
+    var(--card-gradient-from),
+    var(--card-gradient-to)
+  );
+  color: var(--ui-gradient-on);
+  box-shadow: var(--ui-shadow-gradient-card);
+}
+
+/* Parada final: limita la luminosidad (L) y escala a y b en la misma proporción,
+   que equivale a mezclar con negro solo cuando el color es demasiado claro.
+   Garantiza texto blanco >= 4.5:1 con cualquier color de entrada. */
+@supports (color: oklab(from red l a b)) {
+  .ui-card-gradient {
+    --card-gradient-to: oklab(
+      from var(--card-gradient-base)
+        min(l, var(--ui-gradient-lightness-max))
+        calc(a * min(1, var(--ui-gradient-lightness-max) / max(l, 0.001)))
+        calc(b * min(1, var(--ui-gradient-lightness-max) / max(l, 0.001)))
+    );
+  }
+}
+
+/* Tonos predefinidos: eligen el color de entrada a partir de tokens del tema y cuánto se
+   oscurece la parada inicial. Las mezclas reproducen en tema oscuro la parada inicial del
+   portal cliente (±1 por canal). La parada final la fija el límite de luminosidad. */
+.ui-card-tone-brand {
+  --card-gradient-base: color-mix(
+    in oklab,
+    var(--ui-color-primary) 42%,
+    var(--ui-color-secondary)
+  );
+  --card-gradient-from-mix: 48%;
+}
+.ui-card-tone-primary {
+  --card-gradient-base: var(--ui-color-primary);
+  --card-gradient-from-mix: 71%;
+}
+.ui-card-tone-success {
+  --card-gradient-base: var(--ui-color-success);
+  --card-gradient-from-mix: 64%;
+}
+.ui-card-tone-warning {
+  --card-gradient-base: var(--ui-color-warning);
+}
+.ui-card-tone-danger {
+  --card-gradient-base: var(--ui-color-danger);
+  --card-gradient-from-mix: 58%;
+}
+
+/* Secciones sobre el degradado: sin bordes ni relleno propio; el relleno es el de la tarjeta. */
+.ui-card-gradient .header {
+  align-items: center;
+  padding: 0;
+  border-bottom: 0;
+}
+
+.ui-card-gradient .media {
+  box-sizing: border-box;
+  width: var(--ui-gradient-icon-circle);
+  height: var(--ui-gradient-icon-circle);
+  border: var(--ui-border-width) solid
+    color-mix(
+      in srgb,
+      var(--ui-gradient-on) var(--ui-gradient-on-border-mix),
+      transparent
+    );
+  border-radius: var(--ui-radius-full);
+  color: inherit;
+}
+
+.ui-card-gradient .media :global(svg) {
+  width: var(--ui-gradient-icon-size);
+  height: var(--ui-gradient-icon-size);
+}
+
+.ui-card-gradient .headerText {
+  justify-content: center;
+}
+
+.ui-card-gradient .title {
+  font-size: var(--ui-font-size-title-lg);
+  line-height: var(--ui-line-height-title-lg);
+  font-weight: var(--ui-font-weight-medium);
+  color: inherit;
+}
+
+.ui-card-gradient .subtitle,
+.ui-card-gradient .body {
+  font-size: var(--ui-font-size-body-lg);
+  line-height: var(--ui-line-height-body-lg);
+  color: color-mix(
+    in srgb,
+    var(--ui-gradient-on) var(--ui-gradient-on-soft-mix),
+    transparent
+  );
+}
+
+.ui-card-gradient .body {
+  padding: var(--ui-space-5) 0 0;
+}
+
+.ui-card-gradient .footer {
+  padding: var(--ui-space-5) 0 0;
+  border-top: 0;
+}
+
+/* Con onClick: el anillo va fuera de la tarjeta para verse sobre el fondo de la página
+   y no sobre el degradado. */
+.ui-card-gradient.clickable:focus-visible {
+  outline: var(--ui-gradient-focus-width) solid var(--ui-focus-ring);
+  outline-offset: var(--ui-gradient-focus-offset);
+  box-shadow: var(--ui-shadow-gradient-card);
+}
+
 /* Secciones */
 .header {
   display: flex;

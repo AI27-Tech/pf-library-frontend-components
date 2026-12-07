@@ -346,4 +346,9 @@ const mobileStory: Story = {
 };
 
 /** Móvil: los estados de viaje caben en fila; una insignia larga se recorta con puntos suspensivos dentro de su contenedor. */
+
+export const Carga: Story = {
+  args: { variant: "info", dot: true, pill: true, loading: true },
+};
+
 export const Mobile: Story = responsiveStory("mobile", mobileStory);

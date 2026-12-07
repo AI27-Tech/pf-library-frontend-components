@@ -12,6 +12,9 @@ import {
 } from "react";
 import inputStyles from "../Input/Input.module.css";
 import { cx, type InputSize } from "../Input/utils";
+import { useControlSize, useFormLoading } from "../Input/formContext";
+import { LoadingFill } from "../Input/LoadingFill";
+import { wrapperWidthStyle, type ControlWidth } from "../Input/width";
 import { Popover } from "../Popover/Popover";
 import styles from "./TimePicker.module.css";
 import {
@@ -69,7 +72,14 @@ export interface TimePickerProps {
   closeDropdownOnPresetSelect?: boolean;
   /** Muestra un botón para borrar la hora. */
   clearable?: boolean;
+  /** Tamaño. */
   size?: InputSize;
+  /** Ancho del campo. */
+  width?: ControlWidth;
+  /** Ancho mínimo del campo. */
+  minWidth?: string;
+  /** Ancho máximo del campo. */
+  maxWidth?: string;
   invalid?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
@@ -137,7 +147,10 @@ export function TimePicker({
   presets,
   closeDropdownOnPresetSelect = true,
   clearable = false,
-  size = "md",
+  size: sizeProp,
+  width = "full",
+  minWidth,
+  maxWidth,
   invalid = false,
   disabled = false,
   readOnly = false,
@@ -146,6 +159,8 @@ export function TimePicker({
   "aria-describedby": describedBy,
   className,
 }: TimePickerProps) {
+  const size = useControlSize(sizeProp);
+  const loading = useFormLoading();
   const generatedId = useId();
   const panelId = `${generatedId}-horas`;
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -419,8 +434,46 @@ export function TimePicker({
     });
   }
 
+  if (loading) {
+    return (
+      <div className={cx(styles.root, className)} style={wrapperWidthStyle(width, minWidth, maxWidth)} aria-hidden="true">
+        <div
+          className={cx(inputStyles.field, inputStyles[size], inputStyles.loading, styles.container)}
+          data-size={size}
+          data-loading=""
+        >
+          {fields.map((field, index) => (
+            <Fragment key={field}>
+              {index > 0 && <span className={styles.separator}>{field === "period" ? " " : ":"}</span>}
+              <input
+                type="text"
+                readOnly
+                disabled
+                tabIndex={-1}
+                className={cx(styles.segment, field === "period" && styles.period)}
+                placeholder={FIELD_PLACEHOLDER[field]}
+              />
+            </Fragment>
+          ))}
+          {withDropdown && (
+            <span className={styles.actions}>
+              <button type="button" tabIndex={-1} disabled className={styles.actionButton}>
+                <Clock />
+              </button>
+            </span>
+          )}
+          <LoadingFill />
+        </div>
+      </div>
+    );
+  }
   return (
-    <div ref={anchorRef} className={cx(styles.root, className)} onBlur={handleBlur}>
+    <div
+      ref={anchorRef}
+      className={cx(styles.root, className)}
+      style={wrapperWidthStyle(width, minWidth, maxWidth)}
+      onBlur={handleBlur}
+    >
       <div
         className={cx(
           inputStyles.field,
@@ -429,6 +482,7 @@ export function TimePicker({
           disabled && inputStyles.disabled,
           styles.container,
         )}
+        data-size={size}
       >
         {fields.map((field, index) => (
           <Fragment key={field}>

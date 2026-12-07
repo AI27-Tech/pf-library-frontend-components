@@ -134,3 +134,43 @@ const mobileStory: Story = {
 
 /** Móvil: doce pestañas en una fila que se desplaza; la activa, al final, queda visible al abrir. */
 export const Mobile: Story = responsiveStory("mobile", mobileStory);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Variante line, conteo, ranura trailing, foco, activación manual y panel compartido
+// ─────────────────────────────────────────────────────────────────────────────
+
+const filtros: Array<[string, string, number]> = [
+  ["todos", "Todos", 15],
+  ["solicitado", "Solicitado", 2],
+  ["transito", "En tránsito", 7],
+  ["entregado", "Entregado", 4],
+  ["cerrado", "Cerrado", 2],
+];
+
+export const ThinVersion: Story = {
+  render: () => {
+    const [value, setValue] = useState("todos");
+    return (
+      <Tabs variant="line" sharedPanel value={value} onChange={setValue}>
+        <TabList aria-label="Estado del viaje">
+          {filtros.map(([v, label, count]) => (
+            <Tab key={v} value={v} count={count}>{label}</Tab>
+          ))}
+        </TabList>
+        <TabPanel>Viajes con el filtro «{value}».</TabPanel>
+      </Tabs>
+    );
+  },
+};
+
+export const ThinVersionLoading: Story = {
+  render: () => (
+    <Tabs variant="line" sharedPanel loading>
+      <TabList aria-label="Estado del viaje">
+        {filtros.map(([v, label, count]) => (
+          <Tab key={v} value={v} count={count}>{label}</Tab>
+        ))}
+      </TabList>
+    </Tabs>
+  ),
+};

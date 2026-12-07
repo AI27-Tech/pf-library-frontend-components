@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Bell } from "lucide-react";
 import { Alert } from "./Alert";
@@ -15,6 +15,10 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+export const Carga: Story = {
+  args: { variant: "danger", loading: true, loadingLines: 1 },
+};
 
 /** Información: `role="status"`. */
 export const Info: Story = {
@@ -99,3 +103,74 @@ const mobileStory: Story = {
   ),
 };
 export const Mobile: Story = responsiveStory("mobile", mobileStory);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Parpadeo
+// ─────────────────────────────────────────────────────────────────────────────
+
+function Panel({ surface, children }: { surface?: boolean; children: ReactNode }) {
+  return (
+    <div
+      style={{
+        padding: "var(--ui-space-5)",
+        background: surface ? "var(--ui-color-surface)" : "var(--ui-color-surface-muted)",
+        color: "var(--ui-color-text)",
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+export const Blink: Story = {
+  render: () => (
+    <Stack gap={3} style={{ maxWidth: 560 }}>
+      <Alert blink variant="info" title="Información">Mensaje informativo.</Alert>
+      <Alert blink variant="success" title="Éxito">Acción completada.</Alert>
+      <Alert blink variant="warning" title="Advertencia">Revisar antes de continuar.</Alert>
+      <Alert blink variant="danger" title="Emergencia">En atención desde las 14:32.</Alert>
+    </Stack>
+  ),
+};
+
+/** Con un control de pausa. */
+export const BlinkPausable: Story = {
+  render: () => {
+    const [paused, setPaused] = useState(false);
+    return (
+      <Stack gap={3} style={{ maxWidth: 560 }}>
+        <Alert blink blinkPaused={paused} variant="danger" title="Emergencia">En atención.</Alert>
+        <Alert blink blinkIterations={4} variant="warning" title="Advertencia">Parpadea 4 ciclos y queda en reposo.</Alert>
+        <div>
+          <Button variant="outline" aria-pressed={paused} onClick={() => setPaused((value) => !value)}>
+            {paused ? "Reanudar parpadeo" : "Pausar parpadeo"}
+          </Button>
+        </div>
+      </Stack>
+    );
+  },
+};
+
+export const BlinkFrames: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--ui-space-4)" }}>
+      {[false, true].map((surface) => (
+        <Panel key={String(surface)} surface={surface}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "var(--ui-space-4)" }}>
+            {[0, 25, 50, 75].map((percent) => (
+              <Alert
+                key={percent}
+                blink
+                variant="danger"
+                title={`${percent} %`}
+                style={{ animationDelay: `${-1.4 * (percent / 100)}s`, animationPlayState: "paused" }}
+              >
+                En atención
+              </Alert>
+            ))}
+          </div>
+        </Panel>
+      ))}
+    </div>
+  ),
+};

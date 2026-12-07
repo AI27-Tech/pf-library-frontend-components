@@ -1,5 +1,7 @@
 export { MessagePanel } from "./MessagePanel";
-export type { MessagePanelProps } from "./MessagePanel";
+export type { MessagePanelProps, MessagePanelVariant } from "./MessagePanel";
+export { FloatingPanelSlot } from "./FloatingMessagePanel";
+export type { FloatingCollapsedAs, FloatingAnchor, FloatingFocusStyle } from "./FloatingMessagePanel";
 
 export { ConversationStatus } from "./ConversationStatus";
 export type { ConversationStatusProps } from "./ConversationStatus";
@@ -21,16 +23,16 @@ export type {
 } from "./MessageList";
 
 export { MessageThread } from "./MessageThread";
-export type { MessageThreadProps } from "./MessageThread";
+export type { MessageThreadProps, MessageThreadVariant } from "./MessageThread";
 
 export { MessageAttachment } from "./MessageAttachment";
 export type { MessageAttachmentProps } from "./MessageAttachment";
 
 export { MessageComposer } from "./MessageComposer";
-export type { MessageComposerProps } from "./MessageComposer";
+export type { MessageComposerProps, MessageComposerVariant } from "./MessageComposer";
 
 export { groupMessages } from "./groupMessages";
-export type { GroupPosition, GroupedMessage, MessageDayGroup } from "./groupMessages";
+export type { GroupPosition, GroupedMessage, MessageDayGroup, GroupMessagesOptions } from "./groupMessages";
 
 export type { Presence } from "./utils";
 

@@ -1,8 +1,9 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import styles from "./Card.module.css";
 
-export type CardVariant = "outlined" | "elevated" | "filled";
+export type CardVariant = "outlined" | "elevated" | "filled" | "gradient";
 export type CardPadding = "none" | "sm" | "md" | "lg";
+export type CardTone = "brand" | "primary" | "success" | "warning" | "danger";
 
 function cx(...classes: Array<string | false | undefined>) {
   return classes.filter(Boolean).join(" ");
@@ -11,8 +12,10 @@ function cx(...classes: Array<string | false | undefined>) {
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /** Estilo visual de la tarjeta. */
   variant?: CardVariant;
-  /** Escala de relleno interno aplicado a secciones. */
+  /** Escala de relleno interno aplicado a secciones. Se ignora en `gradient` (usa `--ui-gradient-card-padding`). */
   padding?: CardPadding;
+  tone?: CardTone;
+  gradientColor?: string;
   /**
    * Cuando se establece, la tarjeta se renderiza como botón y se vuelve accesible por teclado.
    * Usar para tarjetas que navegan o desencadenan una acción.
@@ -23,22 +26,34 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 export function Card({
   variant = "outlined",
   padding = "md",
+  tone = "brand",
+  gradientColor,
   onClick,
   className,
+  style,
   children,
   ...props
 }: CardProps) {
   const isClickable = Boolean(onClick);
+  const isGradient = variant === "gradient";
+  const hasCustomColor = isGradient && Boolean(gradientColor);
+  const gradientStyle = hasCustomColor
+    ? ({ "--card-gradient-base": gradientColor } as CSSProperties)
+    : undefined;
   return (
     <div
       className={cx(
         styles.card,
         styles[variant],
         styles[`padding-${padding}`],
+        isGradient && styles["ui-card-gradient"],
+        isGradient && !hasCustomColor && styles[`ui-card-tone-${tone}`],
         isClickable && styles.clickable,
         className,
       )}
+      style={gradientStyle ? { ...gradientStyle, ...style } : style}
       data-variant={variant}
+      data-tone={isGradient ? (hasCustomColor ? "custom" : tone) : undefined}
       onClick={onClick}
       role={isClickable ? "button" : undefined}
       tabIndex={isClickable ? 0 : undefined}
