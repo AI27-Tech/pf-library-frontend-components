@@ -125,7 +125,10 @@ export type {
   MessageListProps,
   MessageBubbleProps,
   MessageComposerProps,
+  MessageComposerVariant,
   MessageThreadProps,
+  MessageThreadVariant,
+  GroupMessagesOptions,
   MessageAttachmentProps,
   ConversationStatusProps,
   DockState,
@@ -151,7 +154,7 @@ export type {
 
 // Timeline
 export { Timeline } from "./components/Timeline";
-export type { TimelineProps, TimelineItemData, TimelineStatus, TimelineLabels } from "./components/Timeline";
+export type { TimelineProps, TimelineItemData, TimelineStatus, TimelineLabels, TimelineFit } from "./components/Timeline";
 
 // Table
 export { Table } from "./components/Table";

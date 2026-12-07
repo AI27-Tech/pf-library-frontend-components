@@ -22,10 +22,10 @@ function parseFecha(fecha: Date | string): Date | null {
 }
 
 /** Hora local `HH:mm` en es-MX. Devuelve cadena vacía si la fecha no es válida. */
-export function formatHora(fecha: Date | string): string {
+export function formatHora(fecha: Date | string, locale: string = LOCALE): string {
   const d = parseFecha(fecha);
   if (!d) return "";
-  return d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 }
 
 /** Fecha y hora cortas en es-MX, por ejemplo "12 nov, 10:40". */
@@ -56,12 +56,17 @@ export function claveDiaLocal(fecha: string): string {
 }
 
 /** Etiqueta de un divisor de día: "Hoy", "Ayer" o la fecha larga en es-MX. */
-export function etiquetaDia(fecha: Date, ahora: Date, textos: { today: string; yesterday: string }): string {
+export function etiquetaDia(
+  fecha: Date,
+  ahora: Date,
+  textos: { today: string; yesterday: string },
+  locale: string = LOCALE,
+): string {
   if (esMismoDia(fecha, ahora)) return textos.today;
   const ayer = new Date(ahora);
   ayer.setDate(ayer.getDate() - 1);
   if (esMismoDia(fecha, ayer)) return textos.yesterday;
-  return fecha.toLocaleDateString(LOCALE, {
+  return fecha.toLocaleDateString(locale, {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -94,4 +99,13 @@ export function generarClientMessageId(): string {
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
   const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+export function capitalizar(texto: string): string {
+  return texto.charAt(0).toLocaleUpperCase() + texto.slice(1);
+}
+
+export function umbralCercaDelFinal(): number {
+  const tamanoBase = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  return (Number.isNaN(tamanoBase) ? 16 : tamanoBase) * 4;
 }

@@ -569,3 +569,47 @@ export const CardLoading: Story = {
     />
   ),
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// responsive="accordion".
+// ─────────────────────────────────────────────────────────────────────────────
+const columnasAcordeon: Column<Viaje>[] = [
+  { key: "folio", header: "Folio", accessor: "folio", sortable: true },
+  {
+    key: "estado",
+    header: "Estado",
+    cell: (v) => <Badge variant={colorEstado[v.estado]}>{v.estado}</Badge>,
+  },
+  { key: "origen", header: "Origen", accessor: "origen" },
+  { key: "destino", header: "Destino", accessor: "destino" },
+  { key: "unidad", header: "Unidad", accessor: "unidad" },
+];
+type StoryViaje = StoryObj<typeof Table<Viaje>>;
+const argsAcordeon = {
+  columns: columnasAcordeon,
+  data: viajes.slice(0, 6),
+  rowKey: (v: Viaje) => v.id,
+  "aria-label": "Viajes",
+  responsive: "accordion" as const,
+  summaryColumns: ["folio", "estado"],
+  rowFooter: (v: Viaje) => <a href={`#${v.folio}`}>Ver detalle</a>,
+};
+
+export const Acordeon: StoryViaje = {
+  args: argsAcordeon,
+  decorators: [(Historia) => <div style={{ maxWidth: 375 }}><Historia /></div>],
+};
+
+export const AcordeonCard: StoryViaje = {
+  args: { ...argsAcordeon, variant: "card" },
+  decorators: [(Historia) => <div style={{ maxWidth: 375 }}><Historia /></div>],
+};
+
+export const AcordeonConSeleccion: StoryViaje = {
+  args: { ...argsAcordeon, summaryColumns: ["folio", "estado"] },
+  decorators: [(Historia) => <div style={{ maxWidth: 375 }}><Historia /></div>],
+  render: (args) => {
+    const [seleccion, setSeleccion] = useState<Set<Key>>(new Set());
+    return <Table<Viaje> {...args} selectedKeys={seleccion} onSelectionChange={setSeleccion} />;
+  },
+};

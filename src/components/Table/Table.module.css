@@ -457,6 +457,125 @@
   }
 }
 
+.ui-table-accordion {
+  --tbl-acc-chevron-col: calc(var(--ui-table-accordion-chevron-size, 1.25rem) + var(--ui-space-2));
+}
+.ui-table-acc-toggle-cell,
+.ui-table-acc-footer {
+  display: none;
+}
+.ui-table-acc-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-height: var(--ui-touch-target-min);
+  margin: 0;
+  padding: 0 var(--ui-space-3);
+  border: none;
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-color-text-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--ui-transition);
+}
+.ui-table-acc-toggle:hover {
+  background-color: color-mix(in srgb, var(--ui-color-text-muted) 18%, transparent);
+}
+.ui-table-acc-toggle:focus-visible {
+  outline: var(--ui-focus-outline-width) solid var(--ui-focus-outline-color);
+  outline-offset: calc(-1 * var(--ui-focus-outline-width));
+}
+.ui-table-acc-chevron {
+  flex: 0 0 auto;
+  width: var(--ui-table-accordion-chevron-size, 1.25rem);
+  height: var(--ui-table-accordion-chevron-size, 1.25rem);
+  transition: transform var(--ui-duration-base) var(--ui-ease-standard);
+}
+.ui-table-acc-row[data-accordion-open="true"] .ui-table-acc-chevron {
+  transform: rotate(180deg);
+}
+@container (max-width: 39.99rem) {
+  .ui-table-accordion thead {
+    display: none;
+  }
+  .ui-table-accordion .expandCell {
+    display: none;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row:not(.emptyRow) {
+    display: grid;
+    grid-template-columns: var(--tbl-acc-template);
+    column-gap: var(--ui-space-2);
+    align-items: center;
+    padding: 0 var(--ui-space-3);
+    overflow-wrap: anywhere;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row[data-accordion-open="true"]:not(.emptyRow) {
+    padding-bottom: var(--ui-space-2);
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row > td.ui-table-acc-toggle-cell {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: stretch;
+    height: auto;
+    margin-inline: calc(-1 * var(--ui-space-3));
+    padding: 0;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row[data-accordion-open="true"] > td.ui-table-acc-toggle-cell {
+    margin-bottom: var(--ui-space-2);
+    border-bottom: var(--ui-border-width) solid var(--ui-color-border-subtle);
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row > td.ui-table-acc-summary {
+    grid-row: 1;
+    grid-column: var(--tbl-acc-col);
+    min-height: var(--ui-touch-target-min);
+    padding: var(--ui-space-2) 0;
+    justify-content: flex-start;
+    font-weight: var(--ui-font-weight-semibold);
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row > td.ui-table-acc-summary-end {
+    justify-content: flex-end;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row.ui-table-acc-has-toggle > td.ui-table-acc-summary {
+    pointer-events: none;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row.ui-table-acc-has-toggle > td.ui-table-acc-summary :is(a, button, input, select, textarea, label, [role="button"], [role="link"], [tabindex]) {
+    pointer-events: auto;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row > td.selectCell {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row > td.ui-table-acc-body {
+    grid-column: 1 / -1;
+    padding: var(--ui-space-1) 0;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row:not([data-accordion-open="true"]) > td.ui-table-acc-body,
+  .ui-table-accordion tbody tr.ui-table-acc-row:not([data-accordion-open="true"]) > td.ui-table-acc-footer {
+    display: none;
+  }
+  .ui-table-accordion tbody tr.ui-table-acc-row > td.ui-table-acc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: 1 / -1;
+    min-height: var(--ui-touch-target-min);
+    height: auto;
+    margin-top: var(--ui-space-1);
+    padding: 0;
+    border-top: var(--ui-border-width) solid var(--ui-color-border-subtle);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-table-acc-chevron,
+  .ui-table-acc-toggle {
+    transition: none;
+  }
+}
 /* ── Objetivos táctiles de 44 px con puntero grueso ──────────────────────── */
 @media (pointer: coarse) {
   .expandBtn {

@@ -1,0 +1,349 @@
+/* Hilo y compositor `variant="integrated"`: sin fondo, bordes ni divisores propios.
+   Todo valor sale de tokens (src/styles/tokens.css). */
+
+/* ── Hilo ────────────────────────────────────────────────────────────────── */
+.ui-msg-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ui-msg-log {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--ui-space-2) var(--ui-space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  scrollbar-width: thin;
+}
+
+.ui-msg-log:focus-visible {
+  outline: var(--ui-focus-outline-width) solid var(--ui-focus-outline-color);
+  outline-offset: calc(-1 * var(--ui-focus-outline-width));
+}
+
+.ui-msg-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.ui-msg-day-label {
+  margin: 0;
+  text-align: center;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-medium);
+}
+
+.ui-msg-unread {
+  align-self: center;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-medium);
+}
+
+.ui-msg-empty {
+  align-self: center;
+  margin: var(--ui-space-4) 0;
+  color: var(--ui-color-text-muted);
+  font-size: var(--ui-font-size-sm);
+}
+
+/* Enlace de texto discreto, centrado, en minúsculas normales. */
+.ui-msg-load-more {
+  align-self: center;
+  flex: 0 0 auto;
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border: none;
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-color-primary-text);
+  font: inherit;
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-medium);
+  cursor: pointer;
+  transition: color var(--ui-transition);
+}
+
+.ui-msg-load-more:hover:not(:disabled) {
+  color: var(--ui-color-text);
+}
+
+.ui-msg-load-more:disabled {
+  cursor: progress;
+  opacity: var(--ui-opacity-disabled);
+}
+
+.ui-msg-load-more:focus-visible,
+.ui-msg-retry:focus-visible,
+.ui-msg-new-messages:focus-visible {
+  outline: var(--ui-focus-outline-width) solid var(--ui-focus-outline-color);
+  outline-offset: var(--ui-focus-outline-offset);
+}
+
+/* ── Rachas ──────────────────────────────────────────────────────────────── */
+.ui-msg-streak {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}
+
+.ui-msg-streak-own {
+  align-items: flex-end;
+}
+
+.ui-msg-streak-other {
+  align-items: flex-start;
+}
+
+.ui-msg-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  padding-inline: var(--ui-space-1);
+  font-size: var(--ui-font-size-sm);
+  color: var(--ui-color-text-muted);
+}
+
+.ui-msg-author {
+  font-weight: var(--ui-font-weight-semibold);
+}
+
+.ui-msg-time {
+  color: var(--ui-color-text-muted);
+}
+
+/* ── Burbuja ─────────────────────────────────────────────────────────────── */
+.ui-msg-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  box-sizing: border-box;
+  max-width: var(--ui-message-bubble-max-width);
+  min-width: 0;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-2xl);
+  font-size: var(--ui-font-size-body-lg);
+  line-height: var(--ui-line-height-body-lg);
+  overflow-wrap: anywhere;
+}
+
+.ui-msg-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ui-msg-own {
+  background-color: var(--ui-color-primary);
+  color: var(--ui-color-on-primary);
+}
+
+.ui-msg-other {
+  background-color: var(--ui-color-surface-container-high);
+  color: var(--ui-color-text);
+}
+
+/* En el último mensaje de la racha, la esquina del lado del autor se reduce. */
+.ui-msg-own.ui-msg-last {
+  border-bottom-right-radius: var(--ui-radius-lg);
+}
+
+.ui-msg-other.ui-msg-last {
+  border-bottom-left-radius: var(--ui-radius-lg);
+}
+
+.ui-msg-dimmed {
+  opacity: var(--ui-opacity-disabled);
+}
+
+.ui-msg-audit {
+  font-size: var(--ui-font-size-xs);
+  opacity: 0.8;
+}
+
+/* ── Pendientes ──────────────────────────────────────────────────────────── */
+.ui-msg-delivery {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding-inline: var(--ui-space-1);
+  font-size: var(--ui-font-size-sm);
+  color: var(--ui-color-text-muted);
+}
+
+.ui-msg-failed {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  color: var(--ui-color-danger);
+}
+
+.ui-msg-retry {
+  padding: 0;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-color-primary-text);
+  font: inherit;
+  font-weight: var(--ui-font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: var(--ui-space-1);
+  cursor: pointer;
+}
+
+.ui-msg-new-messages {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ui-space-2);
+  transform: translateX(-50%);
+  padding: var(--ui-space-1) var(--ui-space-3);
+  border: none;
+  border-radius: var(--ui-radius-full);
+  background-color: var(--ui-color-primary);
+  color: var(--ui-color-on-primary);
+  font: inherit;
+  font-size: var(--ui-font-size-sm);
+  font-weight: var(--ui-font-weight-semibold);
+  cursor: pointer;
+  box-shadow: var(--ui-shadow-sm);
+}
+
+/* ── Carga ───────────────────────────────────────────────────────────────── */
+.ui-msg-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding-block: var(--ui-space-2);
+}
+
+/* ── Compositor integrado ────────────────────────────────────────────────── */
+.ui-msg-composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  padding: var(--ui-space-3) var(--ui-space-3) var(--ui-space-2);
+  border: var(--ui-border-width) solid var(--ui-color-border);
+  border-radius: var(--ui-radius-2xl);
+  background-color: var(--ui-color-surface-container-high);
+  transition: border-color var(--ui-transition);
+  /* Sube con el teclado en pantalla (variable fijada desde visualViewport) y respeta el área segura. */
+  transform: translateY(calc(-1 * var(--ui-composer-keyboard, 0px)));
+}
+
+.ui-msg-composer:focus-within {
+  border-color: var(--ui-focus-outline-color);
+  outline: var(--ui-focus-outline-width) solid var(--ui-focus-outline-color);
+  outline-offset: calc(-1 * var(--ui-focus-outline-width));
+}
+
+.ui-msg-composer-disabled {
+  opacity: var(--ui-opacity-disabled);
+}
+
+.ui-msg-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ui-composer-line-height);
+  max-height: calc(var(--ui-composer-max-lines) * var(--ui-composer-line-height));
+  padding: 0;
+  resize: none;
+  overflow-y: auto;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ui-color-text);
+  font: inherit;
+  font-size: var(--ui-font-size-body-lg);
+  line-height: var(--ui-composer-line-height);
+}
+
+.ui-msg-field::placeholder {
+  color: var(--ui-color-text-placeholder);
+}
+
+.ui-msg-field:disabled {
+  cursor: not-allowed;
+}
+
+.ui-msg-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+}
+
+.ui-msg-attach {
+  margin-inline-end: auto;
+}
+
+.ui-msg-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ui-composer-send-size);
+  height: var(--ui-composer-send-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--ui-radius-full);
+  background: transparent;
+  color: var(--ui-color-primary-text);
+  cursor: pointer;
+  transition: background-color var(--ui-transition), color var(--ui-transition);
+}
+
+.ui-msg-action-btn:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--ui-color-primary) 15%, transparent);
+}
+
+.ui-msg-action-btn:disabled {
+  color: var(--ui-color-text-muted);
+  cursor: not-allowed;
+  opacity: var(--ui-opacity-disabled);
+}
+
+.ui-msg-action-btn:focus-visible {
+  outline: var(--ui-focus-outline-width) solid var(--ui-focus-outline-color);
+  outline-offset: var(--ui-focus-outline-offset);
+}
+
+.ui-msg-action-btn :global(svg) {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.ui-msg-counter {
+  margin-inline-end: auto;
+  font-size: var(--ui-font-size-xs);
+  color: var(--ui-color-text-muted);
+}
+
+@media (pointer: coarse) {
+  .ui-msg-action-btn {
+    width: var(--ui-touch-target-min);
+    height: var(--ui-touch-target-min);
+  }
+
+  .ui-msg-load-more,
+  .ui-msg-retry,
+  .ui-msg-new-messages {
+    min-height: var(--ui-touch-target-min);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-msg-composer,
+  .ui-msg-action-btn,
+  .ui-msg-load-more {
+    transition: none;
+  }
+}

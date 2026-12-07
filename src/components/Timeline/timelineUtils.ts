@@ -1,6 +1,7 @@
 import type { TimelineItemData } from "./types";
 
 export type TimelineOrientation = "vertical" | "horizontal";
+export type TimelineFit = "scroll" | "fill";
 
 /**
  * Orientación que se pinta. Una línea horizontal se muestra vertical cuando el contenedor

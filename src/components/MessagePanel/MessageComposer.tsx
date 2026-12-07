@@ -1,12 +1,20 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { Paperclip, Send } from "lucide-react";
 import { Spinner } from "../Spinner";
 import styles from "./MessagePanel.module.css";
+import integrated from "./MessageIntegrated.module.css";
 import { COMPOSER_LABELS, resolverLabels, type ComposerLabels } from "./labels";
 import type { EnviarMensajeEntrada, EstadoConversacion } from "./types";
-import { generarClientMessageId } from "./utils";
+import { cx, generarClientMessageId } from "./utils";
+
+export type MessageComposerVariant = "default" | "integrated";
 
 export interface MessageComposerProps {
+  /**
+   * `default` (por defecto): la barra de siempre. `integrated`: una sola caja redondeada con borde
+   * suave, el campo arriba y el botón de enviar abajo a la derecha.
+   */
+  variant?: MessageComposerVariant;
   /** Texto actual del borrador (controlado). */
   value: string;
   /** Llamado en cada cambio. */
@@ -55,6 +63,7 @@ export function MessageComposer({
   estadoConversacion = "abierta",
   textoSoloLectura,
   labels: labelsPersonalizadas,
+  variant = "default",
 }: MessageComposerProps) {
   const labels = resolverLabels(COMPOSER_LABELS, labelsPersonalizadas);
   const refInterna = useRef<HTMLTextAreaElement>(null);
@@ -95,9 +104,26 @@ export function MessageComposer({
     };
   }, [ref]);
 
+  const esIntegrado = variant === "integrated";
   const soloLectura = estadoConversacion === "solo_lectura" || estadoConversacion === "cerrada";
-  const inactivo = disabled || soloLectura || sending;
+  const bloqueado = disabled || soloLectura;
+  const inactivo = bloqueado || sending;
   const canSend = value.trim().length > 0 && !inactivo;
+
+  useLayoutEffect(() => {
+    const campo = ref.current;
+    if (!esIntegrado || !campo) return;
+    campo.style.height = "auto";
+    campo.style.height = `${campo.scrollHeight}px`;
+  }, [value, esIntegrado, ref]);
+
+  let marcador = placeholder ?? labels.placeholder;
+  if (soloLectura) marcador = textoSoloLectura ?? labels.readOnly;
+  if (esIntegrado) {
+    if (estadoConversacion === "cerrada") marcador = textoSoloLectura ?? labels.closed;
+    else if (estadoConversacion === "solo_lectura") marcador = textoSoloLectura ?? labels.readOnly;
+    else if (disabled) marcador = labels.unavailable;
+  }
 
   const send = () => {
     if (!canSend) return;
@@ -123,6 +149,55 @@ export function MessageComposer({
   };
 
   const mostrarContador = maxLength !== undefined && value.length >= maxLength * 0.8;
+
+  if (esIntegrado) {
+    return (
+      <div ref={wrapRef} className={cx(integrated["ui-msg-composer"], bloqueado && integrated["ui-msg-composer-disabled"])}>
+        <textarea
+          ref={ref}
+          className={integrated["ui-msg-field"]}
+          value={value}
+          rows={1}
+          maxLength={maxLength}
+          autoFocus={autoFocus}
+          placeholder={marcador}
+          disabled={bloqueado}
+          aria-label={labels.message}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+        />
+        <div className={integrated["ui-msg-actions"]}>
+          {onAttach && (
+            <button
+              type="button"
+              className={cx(integrated["ui-msg-action-btn"], integrated["ui-msg-attach"])}
+              onClick={onAttach}
+              disabled={inactivo}
+              aria-label={labels.attach}
+            >
+              <Paperclip aria-hidden="true" />
+            </button>
+          )}
+          {mostrarContador && (
+            <span className={integrated["ui-msg-counter"]} aria-live="polite">
+              {value.length} / {maxLength}
+            </span>
+          )}
+          {sendButton ?? (
+            <button
+              type="button"
+              className={integrated["ui-msg-action-btn"]}
+              onClick={send}
+              disabled={!canSend}
+              aria-label={labels.send}
+            >
+              {sending ? <Spinner size="sm" label={labels.send} /> : <Send aria-hidden="true" />}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div ref={wrapRef} className={styles.composerWrap}>

@@ -50,8 +50,8 @@ function mensaje(
   };
 }
 
-const propio = (secuencia: number, cuerpo: string, minutos: number): Mensaje =>
-  mensaje(secuencia, cuerpo, minutos, { actorReal: VISOR, aliasMostrado: "Yo", rolAlEnviar: "ejecutivo" });
+const propio = (secuencia: number, cuerpo: string, minutos: number, extra: Partial<Mensaje> = {}): Mensaje =>
+  mensaje(secuencia, cuerpo, minutos, { actorReal: VISOR, aliasMostrado: "Yo", rolAlEnviar: "ejecutivo", ...extra });
 
 const isOwn = (m: Mensaje) => m.actorReal === VISOR;
 
@@ -702,3 +702,151 @@ const flotanteHojaStory: Story = {
 
 /** A 768 px la hoja se superpone al contenido, sin velo: la página se sigue leyendo y pulsando. Escape la cierra. */
 export const FlotanteHoja: Story = responsiveStory("tablet", flotanteHojaStory);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// variant="integrated": hilo y compositor sin fondo, bordes ni divisores propios
+// ─────────────────────────────────────────────────────────────────────────────
+const dia9 = (h: number, min: number) => new Date(2026, 10, 9, h, min).toISOString();
+const hiloIntegrado: Mensaje[] = [
+  mensaje(1, "Buenas tardes. Les escribo para informar que el operador reportó una demora en la caseta de peaje y que el cliente final pidió adelantar la ventana de entrega.\n\nPor favor confirmen si la patrulla puede acompañar a la unidad hasta el almacén de destino.", 0, {
+    creadoEn: dia9(8, 5),
+    actorReal: VISOR,
+  }),
+  mensaje(2, "Recibido. Aquí está el comprobante: https://ejemplo.test/comprobantes/2026/11/09/verificacion-de-ruta-y-ventana-de-entrega-0123456789abcdefghijklmnopqrstuvwxyz", 0, {
+    creadoEn: dia9(8, 20),
+  }),
+  mensaje(3, "Confirmado, la patrulla sale en 10 minutos.", 0, { creadoEn: dia9(8, 22) }),
+  mensaje(4, "Les aviso al llegar.", 0, { creadoEn: dia9(8, 23) }),
+  mensaje(5, "Perfecto, gracias.", 0, { creadoEn: dia9(8, 31), actorReal: VISOR }),
+];
+
+/** Conversación completa con el hilo y el compositor integrados dentro de una sola tarjeta. */
+function ConversacionIntegrada({
+  inicial = hiloIntegrado,
+  estado = "abierta",
+  loading = false,
+  hayMas = true,
+  showAuthor = false,
+  alto = "32rem",
+}: {
+  inicial?: Mensaje[];
+  estado?: EstadoConversacion;
+  loading?: boolean;
+  hayMas?: boolean;
+  showAuthor?: boolean;
+  alto?: string;
+}) {
+  const [mensajes, setMensajes] = useState(inicial);
+  const [borrador, setBorrador] = useState("");
+  const [pendientes, setPendientes] = useState<MensajePendiente[]>([]);
+  const [cargando, setCargando] = useState(false);
+  return (
+    <section
+      aria-label="Conversación"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: "var(--ui-space-3)",
+        height: alto,
+        padding: "var(--ui-space-4)",
+        borderRadius: "var(--ui-radius-2xl)",
+        backgroundColor: "var(--ui-color-surface-container)",
+        color: "var(--ui-color-text)",
+        boxSizing: "border-box",
+      }}
+    >
+      <header>
+        <strong>AI27 Operaciones</strong>
+        <div style={{ color: "var(--ui-color-text-muted)", fontSize: "var(--ui-font-size-md)" }}>viaje-9</div>
+      </header>
+      <MessageThread
+        variant="integrated"
+        mensajes={mensajes}
+        isOwn={isOwn}
+        pendientes={pendientes}
+        loading={loading}
+        hayMas={hayMas}
+        loadingPrevious={cargando}
+        showAuthor={showAuthor}
+        onCargarAnteriores={() => {
+          setCargando(true);
+          setTimeout(() => {
+            const menor = Math.min(...mensajes.map((m) => m.secuencia));
+            setMensajes((prev) => [
+              mensaje(menor - 2, "Mensaje anterior.", 0, { creadoEn: new Date(2026, 10, 8, 17, 0).toISOString() }),
+              mensaje(menor - 1, "Otro mensaje anterior.", 0, { creadoEn: new Date(2026, 10, 8, 17, 2).toISOString() }),
+              ...prev,
+            ]);
+            setCargando(false);
+          }, 600);
+        }}
+      />
+      <MessageComposer
+        variant="integrated"
+        value={borrador}
+        onChange={setBorrador}
+        estadoConversacion={estado}
+        disabled={loading}
+        onSend={(envio) => {
+          setBorrador("");
+          const pendiente: MensajePendiente = {
+            clientMessageId: envio.clientMessageId,
+            cuerpo: envio.cuerpo,
+            creadoEn: new Date().toISOString(),
+            deliveryStatus: "sending",
+          };
+          setPendientes((p) => [...p, pendiente]);
+          setTimeout(() => {
+            setPendientes((p) => p.filter((x) => x.clientMessageId !== envio.clientMessageId));
+            setMensajes((prev) => [
+              ...prev,
+              propio(Math.max(...prev.map((m) => m.secuencia)) + 1, envio.cuerpo, 0, {
+                clientMessageId: envio.clientMessageId,
+              }),
+            ]);
+          }, 1000);
+        }}
+      />
+    </section>
+  );
+}
+
+export const Integrada: Story = {
+  render: () => <ConversacionIntegrada />,
+  decorators: [(Historia) => <div style={{ maxWidth: "26rem", padding: "1rem" }}><Historia /></div>],
+};
+
+export const IntegradaCargando: Story = {
+  render: () => <ConversacionIntegrada loading />,
+  decorators: [(Historia) => <div style={{ maxWidth: "26rem", padding: "1rem" }}><Historia /></div>],
+};
+
+export const IntegradaVacia: Story = {
+  render: () => <ConversacionIntegrada inicial={[]} hayMas={false} />,
+  decorators: [(Historia) => <div style={{ maxWidth: "26rem", padding: "1rem" }}><Historia /></div>],
+};
+
+export const IntegradaConAutor: Story = {
+  render: () => (
+    <ConversacionIntegrada
+      showAuthor
+      inicial={[
+        ...hiloIntegrado.slice(0, 2),
+        mensaje(3, "Soy Luis, de monitoreo.", 0, { creadoEn: dia9(8, 22), aliasMostrado: "Luis (monitoreo)", actorReal: "luis" }),
+        ...hiloIntegrado.slice(4),
+      ]}
+    />
+  ),
+  decorators: [(Historia) => <div style={{ maxWidth: "26rem", padding: "1rem" }}><Historia /></div>],
+};
+
+export const CompositorIntegrado: Story = {
+  render: () => {
+    const [valor, setValor] = useState("Primera línea\nSegunda línea\nTercera línea\nCuarta línea\nQuinta línea\nSexta línea\nSéptima línea");
+    return (
+      <div style={{ maxWidth: "26rem", padding: "1rem" }}>
+        <MessageComposer variant="integrated" value={valor} onChange={setValor} onSend={() => setValor("")} onAttach={() => undefined} maxLength={200} />
+      </div>
+    );
+  },
+};

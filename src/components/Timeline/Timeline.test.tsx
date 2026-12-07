@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Timeline } from "./Timeline";
@@ -128,5 +128,49 @@ describe("Timeline", () => {
   it("reemplaza el icono por defecto por icon", () => {
     render(<Timeline items={[{ id: "a", title: "Revisión", status: "warning", icon: <span>icono propio</span> }]} />);
     expect(screen.getByText("icono propio")).toBeInTheDocument();
+  });
+});
+
+describe("Timeline fit", () => {
+  const scrollIntoView = vi.fn();
+  let cuerpoOriginal: typeof ResizeObserver | undefined;
+
+  /** Simula un contenedor con desbordamiento para que se dispare el centrado del punto actual. */
+  function simularDesbordamiento() {
+    cuerpoOriginal = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      alMedir: () => void;
+      constructor(alMedir: () => void) {
+        this.alMedir = alMedir;
+      }
+      observe() {
+        this.alMedir();
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300);
+    Element.prototype.scrollIntoView = scrollIntoView;
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    scrollIntoView.mockClear();
+    if (cuerpoOriginal) globalThis.ResizeObserver = cuerpoOriginal;
+    cuerpoOriginal = undefined;
+  });
+
+  it("por defecto no marca data-fit y centra el punto actual cuando hay desbordamiento", () => {
+    simularDesbordamiento();
+    const { container } = render(<Timeline items={pasos} orientation="horizontal" />);
+    expect(container.firstElementChild).not.toHaveAttribute("data-fit");
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('con fit="fill" la fila desbordada sigue siendo una región enfocable con nombre', () => {
+    simularDesbordamiento();
+    render(<Timeline items={pasos} orientation="horizontal" fit="fill" aria-label="Recorrido" />);
+    expect(screen.getByRole("region", { name: "Recorrido" })).toHaveAttribute("tabindex", "0");
   });
 });

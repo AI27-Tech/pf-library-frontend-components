@@ -5,7 +5,7 @@ import { Avatar } from "./shared";
 import { BUBBLE_LABELS, LIST_LABELS, resolverLabels, type BubbleLabels, type ListLabels } from "./labels";
 import type { GroupPosition } from "./groupMessages";
 import type { DeliveryStatus, Mensaje } from "./types";
-import { cx, formatHora, isNearBottom } from "./utils";
+import { cx, formatHora, isNearBottom, umbralCercaDelFinal } from "./utils";
 
 export interface MessageBubbleProps {
   /** Mensaje completo del contrato. Si se pasa, de aquí salen cuerpo, alias y fecha. */
@@ -34,6 +34,10 @@ export interface MessageBubbleProps {
   children?: ReactNode;
   /** Textos de la burbuja en español. */
   labels?: Partial<BubbleLabels>;
+  /** Idioma de la hora. Por defecto: `es-MX`. */
+  locale?: string;
+  /** Formateador propio de la hora. Recibe la marca ISO 8601; tiene prioridad sobre `locale`. */
+  formatTime?: (iso: string) => string;
   /**
    * @deprecated Usar `aliasMostrado`. Se retira en la siguiente beta mayor.
    */
@@ -65,6 +69,8 @@ export function MessageBubble({
   onRetry,
   children,
   labels: labelsPersonalizadas,
+  locale,
+  formatTime,
   author,
   time,
 }: MessageBubbleProps) {
@@ -72,7 +78,7 @@ export function MessageBubble({
   const alias = aliasMostrado ?? mensaje?.aliasMostrado ?? author;
   const cuerpo = children ?? mensaje?.cuerpo;
   const fecha = creadoEn ?? mensaje?.creadoEn;
-  const hora = fecha ? formatHora(fecha) : (time ?? "");
+  const hora = fecha ? (formatTime ? formatTime(fecha) : formatHora(fecha, locale)) : (time ?? "");
 
   const mostrarAlias = !own && (groupPosition === "first" || groupPosition === "single") && Boolean(alias);
   const mostrarHora = (groupPosition === "last" || groupPosition === "single") && Boolean(hora);
@@ -132,12 +138,6 @@ export interface MessageListProps {
   /** Textos de la lista en español. */
   labels?: Partial<ListLabels>;
   children?: ReactNode;
-}
-
-/** Distancia desde el fondo, en píxeles, dentro de la cual se considera "cerca del final" (4 rem). */
-function umbralCercaDelFinal(): number {
-  const tamanoBase = parseFloat(getComputedStyle(document.documentElement).fontSize);
-  return (Number.isNaN(tamanoBase) ? 16 : tamanoBase) * 4;
 }
 
 function EsqueletoMensajes() {
