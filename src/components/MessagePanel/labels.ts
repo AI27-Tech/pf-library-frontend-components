@@ -8,6 +8,10 @@ export const PANEL_LABELS = {
   expand: "Expandir",
   close: "Cerrar conversación",
   conversation: "Conversación",
+  collapsePanel: "Contraer conversación",
+  expandPanel: "Expandir conversación",
+  unreadOne: "1 mensaje sin leer",
+  unreadMany: (n: number) => `${n} mensajes sin leer`,
 };
 export type PanelLabels = typeof PANEL_LABELS;
 
@@ -30,6 +34,10 @@ export const LIST_LABELS = {
   empty: "Aún no hay mensajes",
   today: "Hoy",
   yesterday: "Ayer",
+  /** Nombre accesible del hilo (`variant="integrated"`). */
+  messages: "Mensajes",
+  /** Nombre accesible de los esqueletos de carga (`variant="integrated"`). */
+  loadingMessages: "Cargando mensajes",
 };
 export type ListLabels = typeof LIST_LABELS;
 
@@ -44,6 +52,10 @@ export type BubbleLabels = typeof BUBBLE_LABELS;
 export const COMPOSER_LABELS = {
   placeholder: "Escribe un mensaje…",
   readOnly: "Conversación en solo lectura",
+  /** Marcador con `estadoConversacion="cerrada"` (`variant="integrated"`). */
+  closed: "Conversación cerrada",
+  /** Marcador con `disabled` (`variant="integrated"`). */
+  unavailable: "No disponible",
   send: "Enviar mensaje",
   attach: "Adjuntar archivo",
   message: "Mensaje",

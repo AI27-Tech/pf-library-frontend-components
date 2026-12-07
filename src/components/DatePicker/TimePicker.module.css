@@ -1,12 +1,12 @@
 .root {
   position: relative;
-  display: inline-block;
+  display: block;
   max-width: 100%;
 }
-
-/* Ancho natural: el campo mide lo que mide su contenido (segmentos, separadores y botones). */
+/* El campo llena su contenedor. Con `width="auto"` el envoltorio mide su contenido (segmentos,
+   separadores y botones). */
 .root .container {
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   gap: 0;
 }
@@ -43,8 +43,8 @@
 }
 
 .period {
-  width: 2.6em;
-  min-width: 2.6em;
+  width: 3.4em;
+  min-width: 3.4em;
 }
 
 .separator {
@@ -59,7 +59,8 @@
   align-items: center;
   gap: 2px;
   flex: 0 0 auto;
-  margin-left: var(--ui-space-2, 0.5rem);
+  margin-left: auto;
+  padding-left: var(--ui-space-2, 0.5rem);
 }
 
 /* 18 px para no alterar la altura del campo. El área de clic se amplía con ::before. */

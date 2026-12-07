@@ -309,6 +309,43 @@
   margin-bottom: var(--tl-gap);
 }
 
+.root[data-orientation="horizontal"][data-fit="fill"] .list {
+  width: 100%;
+  min-width: calc(var(--tl-count, 1) * var(--tl-min-item, 8rem));
+  padding-inline: 0;
+}
+
+.root[data-orientation="horizontal"][data-fit="fill"] .item {
+  flex: 1 1 0;
+  align-items: center;
+  text-align: center;
+}
+
+.root[data-orientation="horizontal"][data-fit="fill"] .rail {
+  position: relative;
+  justify-content: center;
+}
+
+.root[data-orientation="horizontal"][data-fit="fill"] .connector {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + var(--tl-marker) / 2 + var(--tl-gap));
+  width: calc(100% - var(--tl-marker) - 2 * var(--tl-gap));
+  margin-left: 0;
+  transform: translateY(-50%);
+}
+
+.root[data-orientation="horizontal"][data-fit="fill"] .content,
+.root[data-orientation="horizontal"][data-fit="fill"] .header {
+  align-items: center;
+  justify-content: center;
+}
+
+.root[data-orientation="horizontal"][data-fit="fill"] .clickable {
+  align-items: center;
+  margin-inline: 0;
+}
+
 /* ── Movimiento reducido: sin pulso ni transiciones ────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .item[data-status="current"] .marker {

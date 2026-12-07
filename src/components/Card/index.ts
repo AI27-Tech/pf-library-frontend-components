@@ -4,4 +4,5 @@ export type {
   CardHeaderProps,
   CardVariant,
   CardPadding,
+  CardTone,
 } from "./Card";

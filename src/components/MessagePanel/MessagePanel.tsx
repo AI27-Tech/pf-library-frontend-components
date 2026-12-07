@@ -4,6 +4,14 @@ import styles from "./MessagePanel.module.css";
 import { Avatar, IconButton } from "./shared";
 import { PANEL_LABELS, resolverLabels, type PanelLabels } from "./labels";
 import { cx, type Presence } from "./utils";
+import {
+  FloatingMessagePanel,
+  type FloatingAnchor,
+  type FloatingCollapsedAs,
+  type FloatingFocusStyle,
+} from "./FloatingMessagePanel";
+
+export type MessagePanelVariant = "dock" | "floating";
 
 export interface MessagePanelProps {
   /** Nombre del compañero de conversación. */
@@ -40,9 +48,29 @@ export interface MessagePanelProps {
   /** Textos de la interfaz. Lo que no se pase conserva el valor en español. */
   labels?: Partial<PanelLabels>;
   className?: string;
+  /** Aspecto del panel. */
+  variant?: MessagePanelVariant;
+  /** Cómo se oculta. */
+  collapsedAs?: FloatingCollapsedAs;
+  /** `top` o `bottom`. */
+  anchor?: FloatingAnchor;
+  /** Icono del panel contraído. */
+  icon?: ReactNode;
+  /** Mensajes sin leer. */
+  unreadCount?: number;
+  container?: HTMLElement | null;
+  /** Estilo del foco por teclado. */
+  focusStyle?: FloatingFocusStyle;
+  /** Nombre accesible del panel. */
+  ariaLabel?: string;
 }
 
-export function MessagePanel({
+export function MessagePanel(props: MessagePanelProps) {
+  if (props.variant === "floating") return <FloatingMessagePanel {...props} />;
+  return <DockMessagePanel {...props} />;
+}
+
+function DockMessagePanel({
   name,
   subtitle,
   avatar,

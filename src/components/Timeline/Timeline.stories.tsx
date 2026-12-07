@@ -147,6 +147,35 @@ export const HistorialDelViaje: Story = {
   },
 };
 
+const cuatroPasos: TimelineItemData[] = [
+  { id: "a", title: "Recibido", timestamp: "10 nov, 08:12", status: "completed" },
+  { id: "b", title: "En revisión", timestamp: "10 nov, 09:03", status: "completed" },
+  { id: "c", title: "En curso", description: "Paso 3 de 4", status: "current" },
+  { id: "d", title: "Finalizado", status: "upcoming" },
+];
+
+export const FillAngosta: Story = {
+  args: { items: cuatroPasos, orientation: "horizontal", fit: "fill", minItemWidth: "4rem", "aria-label": "Avance" },
+  decorators: [
+    (Historia) => (
+      <div style={{ width: 320, padding: "1rem", border: "1px solid var(--ui-color-border)" }}>
+        <Historia />
+      </div>
+    ),
+  ],
+};
+
+export const FillAncha: Story = {
+  args: { items: cuatroPasos, orientation: "horizontal", fit: "fill", "aria-label": "Avance" },
+  decorators: [
+    (Historia) => (
+      <div style={{ width: 960, maxWidth: "100%", padding: "1rem", border: "1px solid var(--ui-color-border)" }}>
+        <Historia />
+      </div>
+    ),
+  ],
+};
+
 /** Bitácora de 20 eventos: todos completados salvo el último, que es el actual. */
 const bitacoraLarga: TimelineItemData[] = Array.from({ length: 20 }, (_, i) => ({
   id: `evento-${i + 1}`,

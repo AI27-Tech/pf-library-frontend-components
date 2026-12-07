@@ -6,6 +6,7 @@ import { LONG_TOKEN } from "../../stories/responsiveFixtures";
 import { Button } from "../Button";
 import { FormField } from "../Input/FormField";
 import { Input } from "../Input/Input";
+import { Select } from "../Input/Select";
 
 const meta = {
   title: "Components/Modal",
@@ -155,6 +156,27 @@ const mobileStory: Story = {
       </Modal>
     </main>
   ),
+};
+/** La lista de un `Select` se abre sobre el modal. */
+export const WithSelect: Story = {
+  args: { title: "Nuevo servicio" },
+  render: (args) => {
+    const [open, setOpen] = useState(false);
+    const opciones = ["Escolta", "Patrulla", "Custodia", "Monitoreo", "Reacción"].map((label) => ({ label, value: label }));
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Open modal</Button>
+        <Modal {...args} open={open} onClose={() => setOpen(false)}>
+          <FormField label="Tipo de servicio">
+            <Select options={opciones} placeholder="Selecciona" />
+          </FormField>
+          <FormField label="Con búsqueda">
+            <Select variant="searchable" options={opciones} placeholder="Busca" />
+          </FormField>
+        </Modal>
+      </>
+    );
+  },
 };
 export const Mobile: Story = responsiveStory("mobile", mobileStory);
 

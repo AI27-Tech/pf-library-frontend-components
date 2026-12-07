@@ -20,6 +20,10 @@ const items = [
   { label: "Tracto", value: "TR-204" },
 ];
 
+export const Carga: Story = {
+  args: { items, loading: true },
+};
+
 /** Nombre sobre valor, en dos columnas. */
 export const Vertical: Story = {
   args: { items, columns: 2, orientation: "vertical" },

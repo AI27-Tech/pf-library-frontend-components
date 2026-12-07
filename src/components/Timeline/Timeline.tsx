@@ -10,6 +10,7 @@ import {
   ordenarItems,
   resolverLabels,
   tramoSolido,
+  type TimelineFit,
   type TimelineOrientation,
 } from "./timelineUtils";
 
@@ -25,6 +26,8 @@ export interface TimelineProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
   minItemWidth?: string;
   /** Ancho del contenedor (px) por debajo del cual una línea horizontal se muestra vertical. */
   stackBelow?: number;
+  /** Solo con orientación horizontal. */
+  fit?: TimelineFit;
   /** Cuántos puntos mostrar antes del control "Mostrar más". */
   maxVisible?: number;
   /** Invierte el orden visual sin cambiar el arreglo recibido. */
@@ -54,6 +57,7 @@ export function Timeline({
   size = "md",
   minItemWidth = "8rem",
   stackBelow,
+  fit = "scroll",
   maxVisible,
   reverse = false,
   onItemClick,
@@ -94,19 +98,27 @@ export function Timeline({
   const visibles = hayRecorte && !expandido ? ordenados.slice(0, maxVisible) : ordenados;
   const claveActual = items.find((item) => item.status === "current")?.id;
 
+  const llena = orientacion === "horizontal" && fit === "fill";
+
   // Centra el punto actual cuando hay scroll horizontal. Sin animación si el usuario lo pide.
   useEffect(() => {
-    if (!desbordado || orientacion !== "horizontal" || claveActual === undefined) return;
+    if (llena || !desbordado || orientacion !== "horizontal" || claveActual === undefined) return;
     const actual = scrollerRef.current?.querySelector<HTMLElement>('[aria-current="step"]');
     const reducirMovimiento = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     actual?.scrollIntoView?.({ inline: "center", block: "nearest", behavior: reducirMovimiento ? "auto" : "smooth" });
-  }, [claveActual, desbordado, orientacion]);
+  }, [claveActual, desbordado, orientacion, llena]);
 
-  const estiloRaiz = { ...style, ["--tl-min-item" as string]: minItemWidth } as CSSProperties;
+  const cantidad = loading ? loadingItems : visibles.length;
+  const estiloRaiz = {
+    ...style,
+    ["--tl-min-item" as string]: minItemWidth,
+    ...(llena ? { ["--tl-count" as string]: Math.max(cantidad, 1) } : {}),
+  } as CSSProperties;
   const atributosRaiz = {
     "data-orientation": orientacion,
     "data-align": align,
     "data-size": size,
+    "data-fit": llena ? "fill" : undefined,
     "data-overflow": desbordado || undefined,
   };
 

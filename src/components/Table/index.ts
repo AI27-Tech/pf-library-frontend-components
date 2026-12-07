@@ -5,4 +5,6 @@ export type {
   SortState,
   SortDirection,
   TableLabels,
+  TableVariant,
+  TableDensity,
 } from "./Table";

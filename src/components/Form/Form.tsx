@@ -1,9 +1,23 @@
-import { useId, useState, type FormHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import {
+  useId,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type FormHTMLAttributes,
+  type HTMLAttributes,
+  type ReactNode,
+} from "react";
 import { ChevronDown } from "lucide-react";
 import styles from "./Form.module.css";
-import { cx } from "../Input/utils";
+import { cx, type InputSize } from "../Input/utils";
+import { FormContext, useFormLoading } from "../Input/formContext";
+import { loadingText, type LoadingLabels } from "../Skeleton/loadingLabels";
 
 export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
+  size?: InputSize;
+  responsive?: "viewport" | "container";
+  loading?: boolean;
+  labels?: Partial<LoadingLabels>;
   children: ReactNode;
 }
 
@@ -11,11 +25,35 @@ export interface FormProps extends FormHTMLAttributes<HTMLFormElement> {
  * Envolvedor de diseño para formularios. Agnóstico respecto a la gestión del estado — funciona con
  * inputs controlados, React Hook Form, o formularios sin control simples.
  */
-export function Form({ className, children, ...props }: FormProps) {
+export function Form({
+  size,
+  responsive = "viewport",
+  loading = false,
+  labels,
+  className,
+  onSubmit,
+  children,
+  ...props
+}: FormProps) {
+  const context = useMemo(() => ({ size, captionLabels: size === "lg", loading }), [size, loading]);
   return (
-    <form className={cx(styles.form, className)} {...props}>
-      {children}
-    </form>
+    <FormContext.Provider value={context}>
+      <form
+        className={cx(styles.form, className)}
+        data-size={size === "lg" ? size : undefined}
+        data-responsive={responsive === "container" ? responsive : undefined}
+        aria-busy={loading || undefined}
+        onSubmit={loading ? (event) => event.preventDefault() : onSubmit}
+        {...props}
+      >
+        {loading && (
+          <span role="status" className="ui-sr-only">
+            {loadingText(labels)}
+          </span>
+        )}
+        {children}
+      </form>
+    </FormContext.Provider>
   );
 }
 
@@ -49,6 +87,7 @@ export function FormSection({
   ...props
 }: FormSectionProps) {
   const contentId = `${useId()}-contenido`;
+  const loading = useFormLoading();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isOpen = open ?? internalOpen;
 
@@ -68,6 +107,7 @@ export function FormSection({
               className={styles.trigger}
               aria-expanded={isOpen}
               aria-controls={contentId}
+              disabled={loading}
               onClick={toggle}
             >
               {title}
@@ -91,24 +131,32 @@ export function FormSection({
 }
 
 export interface FormRowProps extends HTMLAttributes<HTMLDivElement> {
-  /** Número de columnas en pantallas amplias. Por defecto: 2. */
-  columns?: number;
+  /**
+   * Columnas en pantallas amplias. Por defecto: 2.
+   */
+  columns?: number | string;
+  /** Alineación vertical de campos de distinta altura. */
+  align?: "stretch" | "start" | "center" | "end";
 }
 
 /** Distribuye múltiples campos lado a lado, apilándose en pantallas pequeñas. */
 export function FormRow({
   columns = 2,
+  align,
   className,
   children,
   style,
   ...props
 }: FormRowProps) {
+  const rowStyle: CSSProperties = {
+    ...(typeof columns === "number"
+      ? { ["--form-row-cols" as string]: columns }
+      : { ["--form-row-template" as string]: columns }),
+    ...(align !== undefined && { ["--form-row-align" as string]: align }),
+    ...style,
+  };
   return (
-    <div
-      className={cx(styles.row, className)}
-      style={{ ["--form-row-cols" as string]: columns, ...style }}
-      {...props}
-    >
+    <div className={cx(styles.row, className)} style={rowStyle} {...props}>
       {children}
     </div>
   );
@@ -129,16 +177,23 @@ export function FormActions({
   children,
   ...props
 }: FormActionsProps) {
+  const loading = useFormLoading();
+  const classes = cx(
+    styles.actions,
+    loading && styles["ui-form-actions-loading"],
+    styles[`align-${align}`],
+    sticky && styles.sticky,
+    className,
+  );
+  if (loading) {
+    return (
+      <fieldset disabled className={classes} {...(props as HTMLAttributes<HTMLFieldSetElement>)}>
+        {children}
+      </fieldset>
+    );
+  }
   return (
-    <div
-      className={cx(
-        styles.actions,
-        styles[`align-${align}`],
-        sticky && styles.sticky,
-        className,
-      )}
-      {...props}
-    >
+    <div className={classes} {...props}>
       {children}
     </div>
   );
