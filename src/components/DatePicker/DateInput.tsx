@@ -70,6 +70,8 @@ export interface DateInputProps {
 
 const DEFAULT_LOCALE = "es-MX";
 const DEFAULT_WEEK_START: WeekStart = 1;
+/** Largo de `DD/MM/AAAA`: con tantos caracteres el texto puede ser una fecha completa. */
+const DISPLAY_LENGTH = 10;
 
 /** Convierte `YYYY-MM-DD` a texto `DD/MM/AAAA`. Devuelve `""` si no es válida. */
 function toDisplay(iso: string): string {
@@ -135,7 +137,8 @@ export function DateInput({
   const committed = value ?? internalValue;
   const committedText = toDisplay(committed);
 
-  // Texto escrito por la persona. Se confirma en blur o Enter.
+  // Texto escrito por la persona. Se confirma en blur, Enter o al completar `DD/MM/AAAA`
+  // con una fecha válida (así un selector vecino, como `TimePicker`, no deja la fecha sin confirmar).
   const [text, setText] = useState(committedText);
   const [syncedCommitted, setSyncedCommitted] = useState(committed);
   if (committed !== syncedCommitted) {
@@ -174,6 +177,21 @@ export function DateInput({
       setText(formatDisplayDate(parsed));
     } else {
       setText(committedText);
+    }
+  }
+
+  /**
+   * Procesa el texto tecleado. Cuando ya tiene los 10 caracteres de `DD/MM/AAAA` y es una fecha
+   * válida dentro de `min`/`max`, la confirma de inmediato sin esperar al blur. Un texto
+   * incompleto, inválido o fuera de rango solo se muestra: no se emite nada.
+   */
+  function handleTextChange(raw: string) {
+    const nextText = autoSlash(text, sanitizeDateText(raw));
+    setText(nextText);
+    if (nextText.length !== DISPLAY_LENGTH) return;
+    const parsed = parseDisplayDate(nextText);
+    if (parsed && isWithin(parsed, minDate, maxDate)) {
+      emit(formatISODate(parsed));
     }
   }
 
@@ -265,7 +283,7 @@ export function DateInput({
         placeholder={placeholder}
         autoComplete="off"
         value={showVisual ? visualText : text}
-        onChange={(event) => setText(autoSlash(text, sanitizeDateText(event.target.value)))}
+        onChange={(event) => handleTextChange(event.target.value)}
         onFocus={() => setFocused(true)}
         onBlur={() => {
           setFocused(false);
