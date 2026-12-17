@@ -140,7 +140,6 @@ export const Controlled: Story = {
   },
 };
 
-/** Movil: presets y calendario, en un hueco de 10rem y al borde derecho de la pantalla. */
 /**
  * Fecha tecleada junto a un `TimePicker`: la fecha se confirma al completar `DD/MM/AAAA`,
  * sin esperar al blur, así que abrir "Abrir horas" no la deja sin confirmar.
@@ -161,6 +160,7 @@ export const WithTimePicker: Story = {
   },
 };
 
+/** Movil: presets y calendario, en un hueco de 10rem y al borde derecho de la pantalla. */
 const mobileStory: Story = {
   render: function MobileDateInputStory() {
     const [valor, setValor] = useState("2026-03-12");
