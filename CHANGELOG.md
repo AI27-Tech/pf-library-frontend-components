@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.3.0-beta.4] — 2026-12-17
+
+### Corregido
+- **`DateInput`**: la fecha tecleada se confirma (`onChange`) en cuanto el texto completa `DD/MM/AAAA` con una fecha válida y dentro de `min`/`max`, sin esperar al blur. Antes, abrir un selector vecino sin quitar el foco al campo (por ejemplo "Abrir horas" de `TimePicker`) dejaba la fecha sin confirmar, el formulario la daba por vacía y deshabilitaba su botón. Blur y Enter siguen confirmando igual; un texto incompleto, inválido (`31/02/2026`) o fuera de rango no emite nada. Story nueva `WithTimePicker`.
 ## [0.3.0-beta.3] — 2026-12-02
 ### Agregado
 - **`Card` variante `gradient`** (`tone`, `gradientColor`): tarjeta con degradado cuyo color principal es una entrada (un tono del tema o cualquier color CSS). El texto blanco cumple 4.5:1 con cualquier color y en los dos temas. **`Stat variant="gradient"`** (`size`) y **`StatGroup`** (cuadrícula que responde al ancho de su contenedor).
