@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getPaginationItems } from "../../utils/responsive/pagination";
 import { useBreakpoint } from "../../utils/useBreakpoint";
@@ -6,8 +7,9 @@ import styles from "./Pagination.module.css";
 function cx(...classes: Array<string | false | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
-
-export interface PaginationProps {
+export interface PaginationNumericProps {
+  /** Modo de paginación */
+  variant?: "numeric";
   /** Página actual (basada en 1). */
   page: number;
   /** Número de elementos por página. */
@@ -25,7 +27,62 @@ export interface PaginationProps {
   /** Mostrar el texto de resultados "X–Y de Z". Por defecto: true. */
   showInfo?: boolean;
   className?: string;
+  /** Solo del modo `cursor`: no se admite en el modo numérico. */
+  hasPrevious?: never;
+  hasNext?: never;
+  onPrevious?: never;
+  onNext?: never;
+  loading?: never;
+  previousLabel?: never;
+  nextLabel?: never;
+  ariaLabel?: never;
+  pageLabel?: never;
+  resultsLabel?: never;
 }
+
+/**
+ * Props del modo `cursor`: para APIs que paginan con un cursor opaco y no devuelven el total
+ * ni el tamaño de página. Solo ofrece "Anterior" y "Siguiente"; no hay selector de tamaño.
+ */
+export interface PaginationCursorProps {
+  /** Activa el modo por cursor. */
+  variant: "cursor";
+  /** Hay una página anterior. Si es `false`, "Anterior" queda deshabilitado. */
+  hasPrevious: boolean;
+  /** Hay una página siguiente. Si es `false`, "Siguiente" queda deshabilitado. */
+  hasNext: boolean;
+  /** Llamado al pulsar "Anterior". */
+  onPrevious: () => void;
+  /** Llamado al pulsar "Siguiente". */
+  onNext: () => void;
+  /** Página actual. */
+  page?: number;
+  /** Total de resultados.*/
+  total?: number;
+  /* Hay una carga en curso. Los botones ignoran pulsaciones. */
+  loading?: boolean;
+  /** Texto de "Anterior". Por defecto: "Anterior". */
+  previousLabel?: string;
+  /** Texto de "Siguiente". Por defecto: "Siguiente". */
+  nextLabel?: string;
+  /** Nombre accesible del `nav`. Por defecto: "Paginación". */
+  ariaLabel?: string;
+  /** Texto de la página actual. Por defecto: `Página ${page}`. */
+  pageLabel?: (page: number) => string;
+  /** Texto del total */
+  resultsLabel?: (total: number) => string;
+  className?: string;
+  /** Solo del modo numérico: no se admite en el modo `cursor`. */
+  pageSize?: never;
+  onPageChange?: never;
+  onPageSizeChange?: never;
+  pageSizeOptions?: never;
+  siblingCount?: never;
+  showInfo?: never;
+}
+
+/** Props de `Pagination`: unión discriminada por `variant` (`"numeric"` por defecto, o `"cursor"`). */
+export type PaginationProps = PaginationNumericProps | PaginationCursorProps;
 
 const DOTS = "dots";
 /** En móvil, la ventana de páginas (números, puntos suspensivos y flechas aparte) tiene como máximo 5 elementos. */
@@ -68,7 +125,7 @@ function getPageRange(
   return range;
 }
 
-export function Pagination({
+function PaginationNumeric({
   page,
   pageSize,
   total,
@@ -78,7 +135,7 @@ export function Pagination({
   siblingCount = 1,
   showInfo = true,
   className,
-}: PaginationProps) {
+}: PaginationNumericProps) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const current = Math.min(Math.max(page, 1), totalPages);
   const movil = useBreakpoint() === "mobile";
@@ -164,4 +221,106 @@ export function Pagination({
       </div>
     </nav>
   );
+}
+
+const textoPagina = (n: number) => `Página ${n}`;
+const textoResultados = (n: number) => (n === 1 ? "1 resultado" : `${n} resultados`);
+
+function PaginationCursor({
+  hasPrevious,
+  hasNext,
+  onPrevious,
+  onNext,
+  page,
+  total,
+  loading = false,
+  previousLabel = "Anterior",
+  nextLabel = "Siguiente",
+  ariaLabel = "Paginación",
+  pageLabel = textoPagina,
+  resultsLabel = textoResultados,
+  className,
+}: PaginationCursorProps) {
+  const movil = useBreakpoint() === "mobile";
+  const navRef = useRef<HTMLElement>(null);
+  /** Último botón pulsado, para devolver el foco si queda deshabilitado. */
+  const ultimo = useRef<"previous" | "next" | null>(null);
+
+  // Criterio de foco: un botón con `disabled` real pierde el foco. Si el usuario acaba de
+  // pulsar "Siguiente" y no hay más páginas (o "Anterior" y no hay más atrás), el foco pasa
+  // al botón opuesto si está habilitado. Si ninguno lo está, se deja como está.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav || loading) return;
+    const pulsado = ultimo.current;
+    const perdido = (pulsado === "next" && !hasNext) || (pulsado === "previous" && !hasPrevious);
+    if (!perdido) return;
+    ultimo.current = null;
+    const opuesto = pulsado === "next" ? "previous" : "next";
+    nav.querySelector<HTMLButtonElement>(`button[data-cursor="${opuesto}"]:not(:disabled)`)?.focus();
+  }, [hasNext, hasPrevious, loading]);
+
+  const botonClase = (...extra: Array<string | false | undefined>) =>
+    cx(styles.page, styles.cursorButton, loading && styles.cursorBusy, ...extra);
+
+  return (
+    <nav
+      ref={navRef}
+      className={cx(styles.pagination, movil && styles.cursorMobile, className)}
+      aria-label={ariaLabel}
+      aria-busy={loading || undefined}
+    >
+      {total !== undefined && (
+        <span className={styles.info} aria-live="polite">
+          <b>{resultsLabel(total)}</b>
+        </span>
+      )}
+      <div className={styles.controls}>
+        <button
+          type="button"
+          className={botonClase()}
+          data-cursor="previous"
+          disabled={!hasPrevious}
+          aria-disabled={loading || undefined}
+          onClick={() => {
+            if (loading) return;
+            ultimo.current = "previous";
+            onPrevious();
+          }}
+        >
+          <ChevronLeft aria-hidden="true" />
+          {previousLabel}
+        </button>
+        {page !== undefined && (
+          <span className={styles.cursorPage} aria-live="polite">
+            {pageLabel(page)}
+          </span>
+        )}
+        <button
+          type="button"
+          className={botonClase()}
+          data-cursor="next"
+          disabled={!hasNext}
+          aria-disabled={loading || undefined}
+          onClick={() => {
+            if (loading) return;
+            ultimo.current = "next";
+            onNext();
+          }}
+        >
+          {nextLabel}
+          <ChevronRight aria-hidden="true" />
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/**
+ * Paginación. Por defecto es numérica (`page`, `pageSize`, `total`).
+ * Con `variant="cursor"` ofrece "Anterior" y "Siguiente" para APIs paginadas por cursor.
+ */
+export function Pagination(props: PaginationProps) {
+  if (props.variant === "cursor") return <PaginationCursor {...props} />;
+  return <PaginationNumeric {...props} />;
 }
