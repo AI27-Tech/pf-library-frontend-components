@@ -69,6 +69,33 @@ describe('Pagination (modo cursor)', () => {
     expect(screen.getByRole('button', { name: 'Anterior' })).toHaveFocus();
   });
 
+  it('no roba el foco si un cambio posterior ocurre con el foco en otro control', async () => {
+    const props = { variant: 'cursor', hasPrevious: true, onPrevious: noop, onNext: noop } as const;
+    const { rerender } = render(
+      <>
+        <Pagination {...props} hasNext />
+        <button type="button">Otro</button>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    // La página nueva sí tiene siguiente: el botón pulsado no se pierde.
+    rerender(
+      <>
+        <Pagination {...props} hasNext hasPrevious={false} />
+        <button type="button">Otro</button>
+      </>,
+    );
+    screen.getByRole('button', { name: 'Otro' }).focus();
+    // Cambio posterior de hasNext sin interacción con la paginación.
+    rerender(
+      <>
+        <Pagination {...props} hasNext={false} />
+        <button type="button">Otro</button>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Otro' })).toHaveFocus();
+  });
+
   it('muestra "Página N" solo con page', () => {
     const { rerender } = render(
       <Pagination variant="cursor" hasPrevious hasNext onPrevious={noop} onNext={noop} />,

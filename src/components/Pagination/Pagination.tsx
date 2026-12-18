@@ -249,13 +249,17 @@ function PaginationCursor({
   // Criterio de foco: un botón con `disabled` real pierde el foco. Si el usuario acaba de
   // pulsar "Siguiente" y no hay más páginas (o "Anterior" y no hay más atrás), el foco pasa
   // al botón opuesto si está habilitado. Si ninguno lo está, se deja como está.
+  // El botón pulsado se olvida en cuanto se evalúa, y el foco solo se mueve si realmente se
+  // perdió (está en `body` o dentro del `nav`): nunca se le quita a otro control.
   useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav || loading) return;
     const pulsado = ultimo.current;
+    ultimo.current = null;
     const perdido = (pulsado === "next" && !hasNext) || (pulsado === "previous" && !hasPrevious);
     if (!perdido) return;
-    ultimo.current = null;
+    const activo = document.activeElement;
+    if (activo && activo !== document.body && !nav.contains(activo)) return;
     const opuesto = pulsado === "next" ? "previous" : "next";
     nav.querySelector<HTMLButtonElement>(`button[data-cursor="${opuesto}"]:not(:disabled)`)?.focus();
   }, [hasNext, hasPrevious, loading]);
