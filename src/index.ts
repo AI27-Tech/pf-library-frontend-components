@@ -88,6 +88,10 @@ export type { ImageGridProps } from "./components/ImageGrid";
 export { Modal } from "./components/Modal";
 export type { ModalProps, ModalSize } from "./components/Modal";
 
+// ConfirmDialog
+export { ConfirmDialog } from "./components/ConfirmDialog";
+export type { ConfirmDialogProps, ConfirmDialogVariant } from "./components/ConfirmDialog";
+
 // Toast
 export { Toast, ToastContainer } from "./components/Toast";
 export type {
