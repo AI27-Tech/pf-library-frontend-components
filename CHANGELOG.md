@@ -6,6 +6,49 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Agregado
+- **`ConfirmDialog`**: diálogo de confirmación listo para usar, construido sobre `Modal`, `Button` y `Alert`.
+
+#### 2026:12:18 14:00
+**Resumen:** Componente `ConfirmDialog` para confirmar acciones, con envío único, error dentro del diálogo y reintento. Props: `open`, `onClose`, `onConfirm` (síncrona o con promesa), `title`, `message`, `confirmLabel` ("Confirmar"), `cancelLabel` ("Cancelar"), `variant` (`"normal"` | `"danger"`), `errorMessage`, `size` y `className`.
+**Cambios:**
+- Mientras `onConfirm` está en vuelo, ambos botones se bloquean, "Confirmar" muestra `loading` y un guardia evita el doble envío. `Escape`, clic en el overlay y "×" no cierran. Al resolverse se llama a `onClose`.
+- Si `onConfirm` se rechaza, el diálogo sigue abierto, muestra un `Alert` `danger` (`role="alert"`) con `errorMessage` o, si no viene, "No se pudo completar la acción. Intenta de nuevo.", y vuelve a habilitar los botones. Nunca se muestra `Error.message`. Al reabrir se limpian el error y el envío. Si se desmonta o se cierra desde fuera con la promesa en vuelo, no se actualiza estado ni se llama a `onClose`.
+- Foco inicial explícito: "Cancelar" en `danger`, "Confirmar" en `normal` (no depende del orden de foco de `Modal`). Tras un error el foco vuelve a "Confirmar". El retorno del foco al cerrar lo hace `Modal`.
+- `danger` usa `Button variant="danger"` en confirmar y conserva `role="dialog"`. `Modal` no cambia.
+- Sin tokens, colores ni dependencias nuevas. Pruebas y stories nuevas.
+**Archivos modificados:**
+- `src/components/ConfirmDialog/ConfirmDialog.tsx` (nuevo)
+- `src/components/ConfirmDialog/ConfirmDialog.module.css` (nuevo)
+- `src/components/ConfirmDialog/ConfirmDialog.stories.tsx` (nuevo)
+- `src/components/ConfirmDialog/ConfirmDialog.test.tsx` (nuevo)
+- `src/components/ConfirmDialog/index.ts` (nuevo)
+- `src/index.ts`
+- `CHANGELOG.md`
+
+- **`Pagination variant="cursor"`** ("Anterior" y "Siguiente") para APIs que paginan por cursor opaco y no devuelven total ni tamaño de página. El modo numérico no cambia.
+
+#### 2026:12:17 16:50
+**Resumen:** `Pagination` tiene una variante `cursor`. Props: `hasPrevious`, `hasNext`, `onPrevious`, `onNext`, `page` ("Página N" solo si se da), `total` ("N resultados" / "1 resultado" solo si se da), `loading`, `previousLabel`, `nextLabel`, `ariaLabel`, `pageLabel`, `resultsLabel` y `className`. Textos por defecto en español, sin selector de tamaño de página.
+**Cambios:**
+- Con `loading`, los botones ignoran pulsaciones y el `nav` marca `aria-busy="true"`. Usan `aria-disabled` y no `disabled`, para que el botón pulsado conserve el foco. Si tras pulsar un botón este queda deshabilitado porque ya no hay más páginas, el foco pasa al botón opuesto si está habilitado.
+- `page` y `total` se anuncian con `aria-live="polite"`. Mismo diseño que el modo numérico (botones `.page` fantasma, indicador de página sin fondo, hover de los botones con el resaltado de la página activa, total en negritas a la izquierda); en puntero táctil el área mínima es `--ui-touch-target-min`; en móvil la información va arriba y los controles ocupan todo el ancho.
+- Tipos: `PaginationProps` es ahora la unión discriminada `PaginationNumericProps | PaginationCursorProps` por `variant` (`"numeric"` por defecto); los props de un modo no se aceptan en el otro. Se exportan `PaginationNumericProps` y `PaginationCursorProps`. Todo uso numérico existente sigue compilando; solo dejaría de compilar una `interface` que haga `extends PaginationProps`.
+- Sin tokens, colores ni dependencias nuevas. Pruebas y stories nuevas.
+**Archivos modificados:**
+- `src/components/Pagination/Pagination.tsx`
+- `src/components/Pagination/Pagination.module.css`
+- `src/components/Pagination/Pagination.stories.tsx`
+- `src/components/Pagination/Pagination.test.tsx` (nuevo)
+- `src/components/Pagination/index.ts`
+- `src/index.ts`
+- `docs/css-classes.manifest.json`
+- `CHANGELOG.md`
+
+## [0.3.0-beta.4] — 2026-12-17
+
+### Corregido
+- **`DateInput`**: la fecha tecleada se confirma (`onChange`) en cuanto el texto completa `DD/MM/AAAA` con una fecha válida y dentro de `min`/`max`, sin esperar al blur. Antes, abrir un selector vecino sin quitar el foco al campo (por ejemplo "Abrir horas" de `TimePicker`) dejaba la fecha sin confirmar, el formulario la daba por vacía y deshabilitaba su botón. Blur y Enter siguen confirmando igual; un texto incompleto, inválido (`31/02/2026`) o fuera de rango no emite nada. Story nueva `WithTimePicker`.
 ## [0.3.0-beta.3] — 2026-12-02
 ### Agregado
 - **`Card` variante `gradient`** (`tone`, `gradientColor`): tarjeta con degradado cuyo color principal es una entrada (un tono del tema o cualquier color CSS). El texto blanco cumple 4.5:1 con cualquier color y en los dos temas. **`Stat variant="gradient"`** (`size`) y **`StatGroup`** (cuadrícula que responde al ancho de su contenedor).

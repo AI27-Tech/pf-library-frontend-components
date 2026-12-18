@@ -88,6 +88,10 @@ export type { ImageGridProps } from "./components/ImageGrid";
 export { Modal } from "./components/Modal";
 export type { ModalProps, ModalSize } from "./components/Modal";
 
+// ConfirmDialog
+export { ConfirmDialog } from "./components/ConfirmDialog";
+export type { ConfirmDialogProps, ConfirmDialogVariant } from "./components/ConfirmDialog";
+
 // Toast
 export { Toast, ToastContainer } from "./components/Toast";
 export type {
@@ -170,7 +174,11 @@ export type {
 
 // Pagination
 export { Pagination } from "./components/Pagination";
-export type { PaginationProps } from "./components/Pagination";
+export type {
+  PaginationProps,
+  PaginationNumericProps,
+  PaginationCursorProps,
+} from "./components/Pagination";
 
 // Form
 export { Form, FormSection, FormRow, FormActions } from "./components/Form";

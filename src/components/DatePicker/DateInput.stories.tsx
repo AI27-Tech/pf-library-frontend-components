@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { DateInput } from "./DateInput";
+import { TimePicker } from "./TimePicker";
 import { responsiveStory } from "../../stories/responsiveStory";
 import { FormField } from "../Input/FormField";
 import { Modal } from "../Modal/Modal";
@@ -134,6 +135,26 @@ export const Controlled: Story = {
       <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
         <DateInput {...args} value={value} onChange={setValue} clearable />
         <small>Valor: {value || "(vacío)"}</small>
+      </div>
+    );
+  },
+};
+
+/**
+ * Fecha tecleada junto a un `TimePicker`: la fecha se confirma al completar `DD/MM/AAAA`,
+ * sin esperar al blur, así que abrir "Abrir horas" no la deja sin confirmar.
+ */
+export const WithTimePicker: Story = {
+  render: function WithTimePickerStory() {
+    const [fecha, setFecha] = useState("");
+    const [hora, setHora] = useState("");
+    const falta = hora !== "" && fecha === "";
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+        <DateInput value={fecha} onChange={setFecha} invalid={falta} aria-label="Fecha" />
+        <TimePicker value={hora} onChange={setHora} aria-label="Hora" />
+        {falta && <span role="alert">Indica también la fecha.</span>}
+        <span>Fecha: {fecha || "—"} · Hora: {hora || "—"}</span>
       </div>
     );
   },

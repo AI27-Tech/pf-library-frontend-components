@@ -110,6 +110,45 @@
   user-select: none;
 }
 
+/* Modo cursor. */
+.cursorButton {
+  gap: var(--ui-space-1, 0.25rem);
+  padding: 0 var(--ui-space-3, 0.75rem);
+  white-space: nowrap;
+}
+.cursorButton :global(svg) {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.cursorButton:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--ui-color-primary, #7c9df0);
+  border-color: var(--ui-color-primary, #7c9df0);
+  color: var(--ui-color-on-primary, #0e1117);
+  font-weight: 600;
+}
+
+.cursorPage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--ui-space-3, 0.75rem);
+  color: var(--ui-color-text, #e2e8f0);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cursorBusy {
+  opacity: var(--ui-opacity-disabled, 0.55);
+  cursor: progress;
+}
+.cursorMobile .controls {
+  width: 100%;
+  margin-left: 0;
+  justify-content: space-between;
+}
+.cursorMobile .info {
+  width: 100%;
+}
+
 /* Objetivos táctiles de 44 px y separación de 8 px con puntero grueso. */
 @media (pointer: coarse) {
   .controls {
