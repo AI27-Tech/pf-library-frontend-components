@@ -119,3 +119,24 @@ const movilFinalStory: Story = {
 };
 
 export const MobileFinal: Story = responsiveStory("mobile", movilFinalStory);
+/** Modo cursor mínimo: solo "Anterior" y "Siguiente", sin número de página ni total. */
+export const Cursor: Story = {
+  render: () => (
+    <Pagination variant="cursor" hasPrevious hasNext onPrevious={() => {}} onNext={() => {}} />
+  ),
+};
+
+/** Modo cursor con página y total de resultados. */
+export const CursorConPaginaYTotal: Story = {
+  render: () => (
+    <Pagination
+      variant="cursor"
+      page={3}
+      total={248}
+      hasPrevious
+      hasNext
+      onPrevious={() => {}}
+      onNext={() => {}}
+    />
+  ),
+};

@@ -170,7 +170,11 @@ export type {
 
 // Pagination
 export { Pagination } from "./components/Pagination";
-export type { PaginationProps } from "./components/Pagination";
+export type {
+  PaginationProps,
+  PaginationNumericProps,
+  PaginationCursorProps,
+} from "./components/Pagination";
 
 // Form
 export { Form, FormSection, FormRow, FormActions } from "./components/Form";

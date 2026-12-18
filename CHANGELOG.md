@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Agregado
+- **`Pagination variant="cursor"`** ("Anterior" y "Siguiente") para APIs que paginan por cursor opaco y no devuelven total ni tamaño de página. El modo numérico no cambia.
+
+#### 2026:12:17 16:50
+**Resumen:** `Pagination` tiene una variante `cursor`. Props: `hasPrevious`, `hasNext`, `onPrevious`, `onNext`, `page` ("Página N" solo si se da), `total` ("N resultados" / "1 resultado" solo si se da), `loading`, `previousLabel`, `nextLabel`, `ariaLabel`, `pageLabel`, `resultsLabel` y `className`. Textos por defecto en español, sin selector de tamaño de página.
+**Cambios:**
+- Con `loading`, los botones ignoran pulsaciones y el `nav` marca `aria-busy="true"`. Usan `aria-disabled` y no `disabled`, para que el botón pulsado conserve el foco. Si tras pulsar un botón este queda deshabilitado porque ya no hay más páginas, el foco pasa al botón opuesto si está habilitado.
+- `page` y `total` se anuncian con `aria-live="polite"`. Mismo diseño que el modo numérico (botones `.page` fantasma, indicador de página sin fondo, hover de los botones con el resaltado de la página activa, total en negritas a la izquierda); en puntero táctil el área mínima es `--ui-touch-target-min`; en móvil la información va arriba y los controles ocupan todo el ancho.
+- Tipos: `PaginationProps` es ahora la unión discriminada `PaginationNumericProps | PaginationCursorProps` por `variant` (`"numeric"` por defecto); los props de un modo no se aceptan en el otro. Se exportan `PaginationNumericProps` y `PaginationCursorProps`. Todo uso numérico existente sigue compilando; solo dejaría de compilar una `interface` que haga `extends PaginationProps`.
+- Sin tokens, colores ni dependencias nuevas. Pruebas y stories nuevas.
+**Archivos modificados:**
+- `src/components/Pagination/Pagination.tsx`
+- `src/components/Pagination/Pagination.module.css`
+- `src/components/Pagination/Pagination.stories.tsx`
+- `src/components/Pagination/Pagination.test.tsx` (nuevo)
+- `src/components/Pagination/index.ts`
+- `src/index.ts`
+- `docs/css-classes.manifest.json`
+- `CHANGELOG.md`
 
 ## [0.3.0-beta.4] — 2026-12-17
 
