@@ -1,0 +1,8 @@
+.message {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ui-color-text, #e2e8f0);
+}
+.error {
+  margin-top: var(--ui-space-3, 0.75rem);
+}
