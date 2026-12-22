@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Agregado
 - **`ConfirmDialog`**: diálogo de confirmación listo para usar, construido sobre `Modal`, `Button` y `Alert`.
 
+### Documentación
+- **README**: se actualiza la lista de componentes, el stack, los comandos de prueba, el CI, la publicación por release y la versión de `package.json`. Se corrige el texto con codificación dañada.
+
 #### 2026:12:18 14:00
 **Resumen:** Componente `ConfirmDialog` para confirmar acciones, con envío único, error dentro del diálogo y reintento. Props: `open`, `onClose`, `onConfirm` (síncrona o con promesa), `title`, `message`, `confirmLabel` ("Confirmar"), `cancelLabel` ("Cancelar"), `variant` (`"normal"` | `"danger"`), `errorMessage`, `size` y `className`.
 **Cambios:**

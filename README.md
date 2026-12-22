@@ -4,31 +4,36 @@ Librería de componentes React reutilizables para los proyectos frontend del equ
 
 ## Stack tecnológico
 
-- React 19 + TypeScript
-- Vite (modo librería)
-- CSS Modules + design tokens (`--ui-*`)
-- Storybook (documentación y pruebas visuales)
+- React 19 + TypeScript 6 (`peerDependencies`: React 18 o 19)
+- Vite 8 en modo librería (salida ESM y CJS, un solo `ui-library.css` y tipos `.d.ts`)
+- CSS Modules + design tokens (`--ui-*`), sin dependencia de Tailwind (ver `docs/responsive-tailwind.md`)
+- Storybook 10 (documentación y pruebas visuales)
+- Vitest 5 (proyectos `unit`, `storybook` y `responsive`) + Testing Library + fast-check
 
 ## Componentes
+
+Todo sale de `src/index.ts`. Cada componente tiene su story en Storybook.
 
 - **Button** — variantes, tamaños, estado de carga e iconos
 - **Badge** — chips de estado táctico (secure, alert, escort, warning, neutral)
 - **Inputs** — Input, Textarea, Select, Checkbox, Radio, Switch, FormField
-- **Card** — con Header / Body / Footer y variantes de elevación
-- **Modal** — controlado, con portal, focus trap y cierre por overlay/Escape
-- **Toast** — notificaciones fijas con severidades y auto-cierre
-- **MessagePanel** — mensajería multi-conversación estilo LinkedIn
-- **Table** — tabla controlada con orden, selección, densidad y filas expandibles
-- **Pagination** — paginación controlada (pensada para paginación de servidor)
+- **DatePicker** — `Calendar`, `DateInput`, `TimePicker` y `DateTimeInput`. El contrato de valores está en la sección de fechas y horas
 - **Form** — layout de formularios (Form, FormSection, FormRow, FormActions)
-- **FilterTable** — Table con barra de búsqueda y filtros
-- **Navbar** — barra de navegación superior responsive
-- **Sidebar** — navegación lateral colapsable
-- **Timeline**: historia de estados en vertical u horizontal, con alternada, `stackBelow`, `maxVisible` y `reverse`.
-- **DatePicker**: `Calendar`, `DateInput`, `TimePicker` y `DateTimeInput`. El contrato de valores estÃ¡ en la secciÃ³n de fechas y horas.
-- **Skeleton, Spinner y ProgressBar**: estados de carga.
-- **Breadcrumb, Stack, Inline, Grid y Popover**: navegaciÃ³n, disposiciÃ³n y contenido flotante.
-- **MensajerÃ­a (piezas nuevas)**: `ConversationStatus`, `MessageThread`, `MessageAttachment`, `MessageDock` y `useMessageDock`. Ver la secciÃ³n de mensajerÃ­a.
+- **FilterBar** y **FilterTable** — barra de búsqueda y filtros, y Table que la incluye
+- **Table** — tabla controlada con orden, selección, densidad y filas expandibles
+- **Pagination** — controlada y pensada para paginación de servidor. Modo numérico (por defecto) y modo `variant="cursor"` con «Anterior» y «Siguiente», para APIs que paginan con cursor
+- **Card** — con Header / Body / Footer y variantes de elevación; **ImageCard**, **ImageCarousel** e **ImageGrid**
+- **Modal** — controlado, con portal, focus trap y cierre por overlay o Escape
+- **ConfirmDialog** — confirmación sobre `Modal` con envío único, error dentro del diálogo y reintento
+- **Toast** y **ToastContainer** — notificaciones con severidades y auto-cierre
+- **Alert**, **EmptyState**, **Divider** y **Tabs**
+- **Skeleton, Spinner y ProgressBar** — estados de carga
+- **Timeline** — historia de estados en vertical u horizontal, con alternada, `stackBelow`, `maxVisible` y `reverse`
+- **Navbar** y **Sidebar** — navegación superior y lateral colapsable
+- **Breadcrumb, Stack, Inline, Grid, PageHeader, Section, DescriptionList, Stat y StatGroup** — navegación, disposición y presentación de datos
+- **Tooltip y Popover** — contenido flotante
+- **Visor** y **SortableFieldList**
+- **Mensajería** — `MessagePanel`, `MessageList`, `MessageBubble`, `MessageComposer`, `MessageThread`, `MessageAttachment`, `ConversationStatus`, `MessageDock` y `useMessageDock`. Ver la sección de mensajería
 
 ---
 
@@ -38,8 +43,9 @@ Para trabajar en este repositorio (no en las apps que la consumen).
 
 ### Requisitos
 
-- Node.js 20+
-- pnpm
+- Node.js 22 (el que usan el CI y la publicación)
+- pnpm 12.3.4 (`corepack enable pnpm`)
+- Un `NODE_AUTH_TOKEN` con `read:packages` si necesitas instalar paquetes privados del scope `@ai27-tech`; el `.npmrc` del repo lo lee de esa variable
 
 ### Instalación
 
@@ -74,12 +80,25 @@ Genera el paquete distribuible en `dist/` (JS ESM + CJS, CSS y tipos `.d.ts`):
 pnpm build:lib
 ```
 
-### Otros comandos
+### Pruebas, lint y tipos
 
-```bash
-pnpm dev       # servidor de desarrollo de Vite (playground)
-pnpm lint      # ESLint
-```
+| Comando                 | Qué hace                                                                         |
+| ----------------------- | -------------------------------------------------------------------------------- |
+| `pnpm test`             | Pruebas unitarias (proyecto `unit` de Vitest, jsdom). Es lo que corre el CI      |
+| `pnpm test:watch`       | Lo mismo en modo watch                                                           |
+| `pnpm test:responsive`  | Proyecto `responsive`: stories `*.responsive.tsx` en Chromium real (Playwright)  |
+| `pnpm lint`             | ESLint                                                                           |
+| `pnpm typecheck`        | `tsc -b`                                                                         |
+| `pnpm build`            | `tsc -b && vite build`                                                           |
+| `pnpm dev`              | Servidor de desarrollo de Vite (playground)                                      |
+
+El proyecto `storybook` de Vitest (stories en navegador) existe en `vite.config.ts` pero no corre en el CI de PR. Los breakpoints y su verificación están en `docs/responsive-breakpoints.md`. `docs/css-classes.manifest.json` lo genera `node scripts/css-classes.mjs` y lo lee la prueba de compatibilidad con Tailwind.
+
+El hook de pre-commit corre `lint-staged` (ESLint) y `tsc -b`.
+
+### CI
+
+`.github/workflows/ci.yml` corre lint, typecheck y `pnpm test` en cada PR y en cada push a `pf-lf-m`, `pf-lf-d` y `pf-lf-q`. `promotion-pr-dq.yml` y `promotion-pr-qm.yml` abren los PR de promoción `-d → -q → -m`.
 
 ---
 
@@ -119,7 +138,7 @@ pnpm add @ai27-tech/ui@beta
 
 ### Requisitos
 
-- **Node.js 20+**
+- **Node.js 22**
 - **pnpm** (npm/yarn también funcionan con el mismo `.npmrc`)
 - Un **Personal Access Token (classic) de GitHub** con el scope **`read:packages`**
   (y `repo` si el repositorio de la librería es privado).
@@ -167,12 +186,15 @@ variables de entorno del sistema o en tu perfil de shell.
 
 **En CI:**
 
-- **GitHub Actions (misma organización):** mapea el `secrets.GITHUB_TOKEN`
-  integrado a `NODE_AUTH_TOKEN` (igual que el workflow de publicación):
+- **GitHub Actions en otro repo de la organización** (por ejemplo, los frontends): el
+  `GITHUB_TOKEN` del workflow no basta para leer un paquete de este repo. Usa el secreto
+  `GH_PAT` (un PAT con `read:packages`) y, si no existe, cae al `GITHUB_TOKEN`:
   ```yaml
   env:
-    NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    NODE_AUTH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
   ```
+  Además, `actions/setup-node` necesita `registry-url: https://npm.pkg.github.com` y
+  `scope: '@ai27-tech'`.
 - **Vercel / Netlify / otros:** crea una variable de entorno secreta llamada
   `NODE_AUTH_TOKEN` en la configuración del proyecto.
 
@@ -187,13 +209,13 @@ pnpm add @ai27-tech/ui
 ```
 
 `react` y `react-dom` son **peer dependencies**; una app Next ya los incluye. Si
-tu proyecto no los tiene: `pnpm add react react-dom`. Versión actual publicada:
-**`0.2.0-beta.1`** (por eso hay que pedir `@beta`).
+tu proyecto no los tiene: `pnpm add react react-dom`. Versión de `package.json`:
+**`0.3.0-beta.3`** (por eso hay que pedir `@beta`). Las apps la fijan exacta, por ejemplo `"@ai27-tech/ui": "0.3.0-beta.3"`.
 
 ### 5. Importar los estilos (una sola vez)
 
 Importa la hoja de estilos compilada una única vez en la raíz de la app (por
-ejemplo, `app/layout.tsx`). Incluye los design tokens, los estilos base globales y
+ejemplo, `app/layout.tsx`, o `src/app/providers.tsx` en los portales de Vite). Incluye los design tokens, los estilos base globales y
 el CSS de todos los componentes:
 
 ```ts
@@ -203,7 +225,9 @@ import "@ai27-tech/ui/styles.css";
 ### 6. Cargar la fuente Inter
 
 La librería referencia Inter mediante el token `--ui-font-family`, pero no
-empaqueta la fuente. Cárgala en cada app, por ejemplo con `next/font`:
+empaqueta la fuente. Cárgala en cada app. Los portales de Argos (Vite) usan
+`@fontsource-variable/inter` (`import '@fontsource-variable/inter'`). Con Next, por
+ejemplo con `next/font`:
 
 ```tsx
 // app/layout.tsx
@@ -250,7 +274,7 @@ El tema se controla con tokens. Actívalo estableciendo `data-theme` en `<html>`
 | La variable sale vacía en Windows | Usaste sintaxis de cmd (`%NODE_AUTH_TOKEN%`) | En PowerShell usa `$env:NODE_AUTH_TOKEN="..."` |
 | El token no persiste entre terminales | Se definió solo para esa sesión | Defínelo en variables de entorno del sistema o en el perfil del shell |
 | Componentes sin estilos | No se importó el CSS | Añade `import "@ai27-tech/ui/styles.css"` en el layout raíz |
-| Fuente distinta a Inter | Inter no está cargada | Carga Inter con `next/font` en el layout |
+| Fuente distinta a Inter | Inter no está cargada | Carga Inter con `@fontsource-variable/inter` o `next/font` |
 | Cambié el token y sigue fallando | pnpm cacheó la respuesta anterior | Borra `node_modules`, corre `pnpm store prune` y reinstala |
 
 **Diagnóstico rápido:**
@@ -291,11 +315,13 @@ pnpm add @ai27-tech/ui@beta      # última beta
 
 ## Publicación (mantenedores)
 
+La publicación la hace `.github/workflows/publish.yml` al **publicar un release** en GitHub (`release: published`): instala con `--frozen-lockfile`, corre `pnpm build:lib` y `pnpm publish --no-git-checks` a GitHub Packages. Antes de publicar el release, sube `version` en `package.json` y registra la entrada en `CHANGELOG.md`.
+
+Para inspeccionar en local qué se publicaría, sin publicar:
+
 ```bash
 pnpm build:lib        # genera dist/ (JS + .d.ts + ui-library.css)
-npm pack --dry-run    # inspecciona exactamente qué se publicaría (sin publicar)
-# Requiere NODE_AUTH_TOKEN con permiso write:packages
-pnpm publish
+npm pack --dry-run
 ```
 
 ---
@@ -304,9 +330,14 @@ pnpm publish
 
 ```
 src/
-  components/    # Componentes UI reutilizables
+  components/    # Un directorio por componente: .tsx, .module.css, .stories.tsx, .test.tsx e index.ts
   styles/        # Estilos y tokens compartidos (tokens.css, base.css)
+  utils/         # cx, useBreakpoint, useMediaQuery, useFocusTrap y pruebas de responsividad
+  stories/       # Stories y fixtures de responsividad
   index.ts       # Punto de entrada / exports públicos
+docs/            # Breakpoints, coexistencia con Tailwind y manifiesto de clases CSS
+scripts/         # css-classes.mjs, genera el manifiesto de clases
+.storybook/      # Configuración de Storybook
 ```
 
 ## Licencia
